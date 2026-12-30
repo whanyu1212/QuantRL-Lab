@@ -94,12 +94,12 @@ def main():
         print(f"  Number of features: {metadata['final_shapes'][split_name][1]}")
 
     # Calculate percentage of data in each split
-    total_rows = sum(metadata['final_shapes'][split][0] for split in metadata['final_shapes'])
+    total_rows = sum(metadata["final_shapes"][split][0] for split in metadata["final_shapes"])
     print("\n" + "=" * 80)
     print("Data Distribution")
     print("=" * 80)
     for split_name in ["train", "val", "test"]:
-        rows = metadata['final_shapes'][split_name][0]
+        rows = metadata["final_shapes"][split_name][0]
         pct = (rows / total_rows) * 100
         print(f"{split_name.capitalize():>10}: {rows:4d} rows ({pct:5.1f}%)")
 

@@ -53,7 +53,7 @@ class AlpacaTradingClient:
 
     def get_account_details(self) -> alpaca.trading.models.TradeAccount:
         account = self.trading_client.get_account()
-        logger.info(f"Account details have been retrieved:" f"{account}")
+        logger.info(f"Account details have been retrieved:{account}")
         return account
 
     # streams for a long time, not very useful, keeping here for completeness
@@ -88,7 +88,7 @@ class AlpacaTradingClient:
             alpaca.trading.models.Asset: Asset details for the provided symbol.
         """
         asset = self.trading_client.get_asset(symbol)
-        logger.info(f"Asset details for {symbol} have been retrieved:" f"{asset}")
+        logger.info(f"Asset details for {symbol} have been retrieved:{asset}")
         return asset
 
     # oto and oco orders are not supported here due to complexity

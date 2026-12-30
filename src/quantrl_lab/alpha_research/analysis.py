@@ -111,7 +111,9 @@ class RobustnessTester:
         return pd.DataFrame(data)
 
     def sub_period_analysis(
-        self, result: AlphaResult, period: str = "Y"  # Y=Yearly, Q=Quarterly, M=Monthly
+        self,
+        result: AlphaResult,
+        period: str = "Y",  # Y=Yearly, Q=Quarterly, M=Monthly
     ) -> pd.DataFrame:
         """
         Analyze strategy performance across different sub-periods.

@@ -200,7 +200,7 @@ class OptunaRunner:
         )
 
         console.rule(
-            (f"[bold blue]Starting optimization for {n_trials} " f"trials[/bold blue]"),
+            (f"[bold blue]Starting optimization for {n_trials} trials[/bold blue]"),
         )
         console.print()
 

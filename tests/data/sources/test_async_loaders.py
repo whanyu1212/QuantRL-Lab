@@ -96,6 +96,7 @@ class TestYFinanceAsyncFetchOhlcv:
 # ── FMPDataSource ─────────────────────────────────────────────────────────────
 
 
+@pytest.mark.usefixtures("mock_response_writer")
 class TestFMPAsyncMethods:
     """Tests for FMPDataSource async methods."""
 
@@ -231,6 +232,7 @@ class TestFMPAsyncMethods:
 # ── AlpacaDataLoader ──────────────────────────────────────────────────────────
 
 
+@pytest.mark.usefixtures("mock_response_writer")
 class TestAlpacaAsyncFetchNews:
     """Tests for AlpacaDataLoader.async_fetch_news."""
 

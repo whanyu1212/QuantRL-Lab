@@ -14,6 +14,9 @@ on:
           - "true"
           - "false"
 
+env:
+  UV_PYTHON: "3.11"
+
 jobs:
   test:
     name: Run Tests Before Publishing
@@ -28,15 +31,12 @@ jobs:
         with:
           version: "latest"
 
-      - name: Set up Python
-        run: uv python install 3.10
-
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
 
       - name: Run tests (excluding integration tests)
         run: |
-          uv run pytest tests/ -m "not integration" --cov=src/quantrl_lab --cov-report=xml
+          uv run --no-sync pytest tests/ -m "not integration" --cov=src/quantrl_lab --cov-report=xml
 
   build-and-publish:
     name: Build and Publish Package
@@ -55,11 +55,8 @@ jobs:
         with:
           version: "latest"
 
-      - name: Set up Python
-        run: uv python install 3.10
-
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
 
       - name: Build package
         run: |

@@ -183,8 +183,8 @@ class BenchmarkAnalyzer:
 
         for strategy, metrics in sorted_strategies:
             report.append(
-                f"{strategy:<20} {metrics.total_return*100:>8.2f}% {metrics.annualized_return*100:>8.2f}% "
-                f"{metrics.sharpe_ratio:>6.2f} {metrics.max_drawdown*100:>8.2f}% {metrics.win_rate*100:>8.2f}%"
+                f"{strategy:<20} {metrics.total_return * 100:>8.2f}% {metrics.annualized_return * 100:>8.2f}% "
+                f"{metrics.sharpe_ratio:>6.2f} {metrics.max_drawdown * 100:>8.2f}% {metrics.win_rate * 100:>8.2f}%"
             )
 
         return "\n".join(report)

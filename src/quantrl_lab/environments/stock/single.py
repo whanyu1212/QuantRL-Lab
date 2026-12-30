@@ -303,11 +303,7 @@ class SingleStockTradingEnv(gym.Env):
             else:
                 price_str = str(price_value)
 
-            print(
-                f"Last Event:   {last_event['type']} "
-                f"(Shares: {last_event.get('shares', 'N/A')}, "
-                f"Price: {price_str})"
-            )
+            print(f"Last Event:   {last_event['type']} (Shares: {last_event.get('shares', 'N/A')}, Price: {price_str})")
 
         print("-" * 40)
 

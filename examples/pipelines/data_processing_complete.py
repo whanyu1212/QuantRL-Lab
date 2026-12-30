@@ -94,8 +94,8 @@ def main():
     print(f"\nLoading analyst & fundamental data for {symbol}...")
     # Get profile for sector/industry context
     profile = fmp_loader.get_company_profile(symbol)
-    sector = profile.iloc[0].get('sector') if not profile.empty else None
-    industry = profile.iloc[0].get('industry') if not profile.empty else None
+    sector = profile.iloc[0].get("sector") if not profile.empty else None
+    industry = profile.iloc[0].get("industry") if not profile.empty else None
     print(f"  Sector: {sector}, Industry: {industry}")
 
     # Fetch Analyst Data

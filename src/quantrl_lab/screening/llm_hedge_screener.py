@@ -42,7 +42,7 @@ class LLMStockScreener:
             logger.info(f"✓ Model {self.model_name} is ready")
         except Exception as e:
             raise RuntimeError(
-                f"Failed to initialize {self.model_name}. " f"Check your API keys and model name. Error: {str(e)}"
+                f"Failed to initialize {self.model_name}. Check your API keys and model name. Error: {str(e)}"
             ) from e
 
     def run(self, query: str, system_prompt: Optional[str] = None, **kwargs) -> str:

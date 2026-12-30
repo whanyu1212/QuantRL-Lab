@@ -111,7 +111,8 @@ class TestDataProcessorSentimentIntegration:
         # Note: SMA with default window=20 will create NaN values which get dropped
         # Since we only have 5 rows, all will be dropped. Use smaller window
         result, metadata = processor.data_processing_pipeline(
-            indicators=[{"SMA": {"window": 2}}], fillna_strategy="neutral"  # Use window=2 to preserve more data
+            indicators=[{"SMA": {"window": 2}}],
+            fillna_strategy="neutral",  # Use window=2 to preserve more data
         )
 
         # Should have both indicators and sentiment

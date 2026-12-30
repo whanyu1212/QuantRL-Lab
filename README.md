@@ -25,6 +25,8 @@ A Python testbed for Reinforcement Learning in finance. Emphasizes modularity vi
 
 ## Installation
 
+Requires Python 3.11.5 or higher.
+
 ```bash
 pip install quantrl-lab
 # or (recommended)
@@ -36,7 +38,7 @@ Optional extras:
 ```bash
 pip install quantrl-lab[notebooks]   # Jupyter support
 pip install quantrl-lab[ml]          # torch, transformers, litellm
-pip install quantrl-lab[dev]         # pytest, black, mypy, etc.
+pip install quantrl-lab[dev]         # pytest, Ruff, ty, etc.
 pip install quantrl-lab[full]        # everything
 ```
 

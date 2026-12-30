@@ -210,9 +210,9 @@ def evaluate_multiple_models(
 
     for model_name, model in models.items():
         if verbose:
-            console.print(f"\n[bold blue]{'='*60}[/bold blue]")
+            console.print(f"\n[bold blue]{'=' * 60}[/bold blue]")
             console.print(f"[bold blue]EVALUATING {model_name}[/bold blue]")
-            console.print(f"[bold blue]{'='*60}[/bold blue]")
+            console.print(f"[bold blue]{'=' * 60}[/bold blue]")
 
         rewards, episodes = evaluate_model(
             model=model, env=env, num_episodes=num_episodes, deterministic=deterministic, verbose=verbose
@@ -264,9 +264,9 @@ def compare_model_performance(
             }
 
     if verbose and performance_metrics:
-        console.print(f"\n[bold magenta]{'='*80}[/bold magenta]")
+        console.print(f"\n[bold magenta]{'=' * 80}[/bold magenta]")
         console.print("[bold magenta]MODEL PERFORMANCE COMPARISON[/bold magenta]")
-        console.print(f"[bold magenta]{'='*80}[/bold magenta]")
+        console.print(f"[bold magenta]{'=' * 80}[/bold magenta]")
 
         # Create comparison table
         comparison_table = Table(title="Model Performance Comparison", show_header=True, header_style="bold magenta")

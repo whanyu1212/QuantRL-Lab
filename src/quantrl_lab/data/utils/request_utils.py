@@ -201,11 +201,9 @@ class HTTPRequestWrapper:
                     # Extra delay for rate limit errors
                     if is_rate_limit:
                         delay *= rate_limit_retry_multiplier
-                        logger.warning(
-                            f"Rate limit hit (HTTP {e.response.status_code}). " f"Retrying in {delay:.2f}s..."
-                        )
+                        logger.warning(f"Rate limit hit (HTTP {e.response.status_code}). Retrying in {delay:.2f}s...")
                     else:
-                        logger.warning(f"HTTP error {e.response.status_code}: {e}. " f"Retrying in {delay:.2f}s...")
+                        logger.warning(f"HTTP error {e.response.status_code}: {e}. Retrying in {delay:.2f}s...")
 
                     time.sleep(delay)
                     attempt += 1

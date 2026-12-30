@@ -38,13 +38,10 @@ pre-commit run --files path/to/file.py     # Before committing changes
 ```
 
 Hook configuration (`.pre-commit-config.yaml`):
-- **Black**: `--line-length=120 --skip-string-normalization`
-- **isort**: `--profile black`
-- **flake8**: `--max-line-length=120`
-- **docformatter**: Google-style, `--wrap-summaries=72`
+- **Ruff**: `ruff check --fix` for linting and import sorting, then `ruff format` (120 columns).
 
 **CRITICAL: Always verify pre-commit hooks pass after making changes.**
-Common failures: unused imports (flake8), line length violations, missing/malformed docstrings.
+Common failures: unused imports, unsorted imports, and line length violations.
 
 ### Documentation
 
@@ -81,7 +78,7 @@ jupyter notebook
 
 - **Never commit `.env`** - contains API keys (Alpaca, Alpha Vantage, etc.)
 - **Use `.env.example` as template** for required environment variables
-- **Python 3.10+ required** (see pyproject.toml)
+- **Python 3.11.5+ required** (see pyproject.toml)
 - **Module imports**: `quantrl_lab.*` (package installed in editable mode)
 
 ## Architecture
@@ -271,10 +268,10 @@ BacktestRunner.inspect_batch(results)
 
 ## Code Conventions
 
-- **Line length**: 120 characters; single quotes (skip string normalization)
+- **Line length**: 120 characters; use Ruff’s default double-quote style
 - **Docstrings**: Google-style, required on all public APIs
 - **Type hints**: Required everywhere; use `Protocol` for interfaces
-- **Python**: 3.10+ required
+- **Python**: 3.11.5+ required
 
 Google-style docstring format:
 ```python

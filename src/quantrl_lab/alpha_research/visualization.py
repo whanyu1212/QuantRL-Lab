@@ -445,7 +445,7 @@ class AlphaVisualizer:
                     name=f"{label}  {final_ret:+.1f}%",
                     line=dict(color=color, width=2),
                     fill="tonexty" if i == 0 else None,
-                    fillcolor=f"rgba({int(color[1:3],16)},{int(color[3:5],16)},{int(color[5:7],16)},0.06)",
+                    fillcolor=f"rgba({int(color[1:3], 16)},{int(color[3:5], 16)},{int(color[5:7], 16)},0.06)",
                     hovertemplate="%{x|%Y-%m-%d}<br>Growth: $%{y:.3f}<extra>" + label + "</extra>",
                 )
             )
@@ -468,7 +468,7 @@ class AlphaVisualizer:
                     name=label,
                     line=dict(color=color, width=1.5),
                     fill="tozeroy",
-                    fillcolor=f"rgba({int(color[1:3],16)},{int(color[3:5],16)},{int(color[5:7],16)},0.15)",
+                    fillcolor=f"rgba({int(color[1:3], 16)},{int(color[3:5], 16)},{int(color[5:7], 16)},0.15)",
                     hovertemplate="%{x|%Y-%m-%d}<br>Drawdown: %{y:.2f}%<extra>" + label + "</extra>",
                 )
             )
@@ -515,7 +515,7 @@ class AlphaVisualizer:
                 y=[d["label"] for d in ic_data],
                 orientation="h",
                 marker_color=ic_colors,
-                text=[f'{d["ic"]:.4f}' for d in ic_data],
+                text=[f"{d['ic']:.4f}" for d in ic_data],
                 textposition="outside",
                 hovertemplate="%{y}<br>IC: %{x:.4f}<extra></extra>",
             )
@@ -576,13 +576,13 @@ class AlphaVisualizer:
                 <td><span class="badge">{r.job.indicator_name}</span></td>
                 <td>{r.job.strategy_name}</td>
                 <td style="color:{sharpe_color};font-weight:600" data-val="{sharpe:.4f}">{sharpe:.3f}</td>
-                <td data-val="{m.get('sortino_ratio',0):.4f}">{m.get('sortino_ratio',0):.3f}</td>
-                <td data-val="{m.get('calmar_ratio',0):.4f}">{m.get('calmar_ratio',0):.3f}</td>
+                <td data-val="{m.get("sortino_ratio", 0):.4f}">{m.get("sortino_ratio", 0):.3f}</td>
+                <td data-val="{m.get("calmar_ratio", 0):.4f}">{m.get("calmar_ratio", 0):.3f}</td>
                 <td style="color:{ret_color};font-weight:600" data-val="{ret:.6f}">{ret:.2%}</td>
                 <td style="color:{self.ACCENT_NEGATIVE}"
-                    data-val="{m.get('max_drawdown',0):.6f}">{m.get('max_drawdown',0):.2%}</td>
-                <td data-val="{m.get('win_rate',0):.6f}">{m.get('win_rate',0):.2%}</td>
-                <td data-val="{m.get('ic',0):.6f}">{m.get('ic',0):.4f}</td>
+                    data-val="{m.get("max_drawdown", 0):.6f}">{m.get("max_drawdown", 0):.2%}</td>
+                <td data-val="{m.get("win_rate", 0):.6f}">{m.get("win_rate", 0):.2%}</td>
+                <td data-val="{m.get("ic", 0):.6f}">{m.get("ic", 0):.4f}</td>
             </tr>"""
 
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -606,7 +606,7 @@ class AlphaVisualizer:
             --pos:      {self.ACCENT_POSITIVE};
             --neg:      {self.ACCENT_NEGATIVE};
             --blue:     {self.ACCENT_NEUTRAL};
-            --cyan:     {self.COLORS['cyan']};
+            --cyan:     {self.COLORS["cyan"]};
         }}
         *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
         body {{ font-family: 'Inter', sans-serif; background: var(--bg); color: var(--t1); line-height: 1.6; }}
@@ -707,20 +707,20 @@ class AlphaVisualizer:
     <div class="kpi-row">
         <div class="kpi"><div class="v">{len(completed)}</div><div class="l">Strategies Tested</div></div>
         <div class="kpi">
-            <div class="v pos">{best_m.get('sharpe_ratio',0):.2f}</div>
+            <div class="v pos">{best_m.get("sharpe_ratio", 0):.2f}</div>
             <div class="l">Best Sharpe</div></div>
         <div class="kpi">
-            <div class="v {'pos' if best_m.get('total_return',0)>0 else 'neg'}">
-                {best_m.get('total_return',0):.2%}</div>
+            <div class="v {"pos" if best_m.get("total_return", 0) > 0 else "neg"}">
+                {best_m.get("total_return", 0):.2%}</div>
             <div class="l">Best Return</div></div>
         <div class="kpi">
-            <div class="v pos">{best_m.get('ic',0):.4f}</div>
+            <div class="v pos">{best_m.get("ic", 0):.4f}</div>
             <div class="l">Best IC</div></div>
         <div class="kpi">
-            <div class="v pos">{best_m.get('win_rate',0):.2%}</div>
+            <div class="v pos">{best_m.get("win_rate", 0):.2%}</div>
             <div class="l">Best Win Rate</div></div>
         <div class="kpi">
-            <div class="v neg">{best_m.get('max_drawdown',0):.2%}</div>
+            <div class="v neg">{best_m.get("max_drawdown", 0):.2%}</div>
             <div class="l">Best Max DD</div></div>
     </div>
 

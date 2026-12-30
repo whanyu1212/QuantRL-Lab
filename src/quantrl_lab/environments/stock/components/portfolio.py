@@ -313,7 +313,6 @@ class StockPortfolio(Portfolio):
                 return
             shares_to_sell = int(self.units_held * amount_pct)
             if shares_to_sell > 0:
-
                 # --- Handle IOC (Immediate or Cancel) ---
                 if tif == OrderTIF.IOC:
                     # If current price >= limit price, execute immediately

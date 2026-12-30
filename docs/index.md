@@ -16,7 +16,7 @@ hide:
 
 <div class="badges" markdown>
 
-![Python](https://img.shields.io/badge/python-3.10+-blue?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.11.5+-blue?logo=python&logoColor=white)
 ![License](https://img.shields.io/github/license/whanyu1212/QuantRL-Lab)
 ![stable-baselines3](https://img.shields.io/badge/RL-stable--baselines3-green)
 

@@ -55,7 +55,7 @@ class SentimentFeatureGenerator:
         valid_strategies = ["neutral", "fill_forward", "exponential_decay"]
         if fillna_strategy not in valid_strategies:
             raise ValueError(
-                f"Unsupported strategy: {fillna_strategy}. " f"Supported strategies are {', '.join(valid_strategies)}."
+                f"Unsupported strategy: {fillna_strategy}. Supported strategies are {', '.join(valid_strategies)}."
             )
 
         self.sentiment_provider = sentiment_provider

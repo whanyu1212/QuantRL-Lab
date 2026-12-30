@@ -7,6 +7,9 @@ on:
     branches: [main, develop]
   workflow_dispatch: # Allows manual triggering
 
+env:
+  UV_PYTHON: "3.11"
+
 jobs:
   lint:
     name: Run Linting
@@ -19,17 +22,31 @@ jobs:
         with:
           version: "latest"
 
-      - name: Set up Python
-        run: uv python install 3.10
-
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
 
       - name: Run linting
         run: |
-          uv run flake8 src tests
-          uv run black --check src tests
-          uv run isort --check-only src tests
+          uv run --no-sync ruff check src tests examples
+          uv run --no-sync ruff format --check src tests examples
+
+  type-check:
+    name: Type check (advisory)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Install dependencies including optional integrations
+        run: uv sync --locked --all-extras
+
+      - name: Report ty diagnostics
+        continue-on-error: true
+        run: uv run --no-sync ty check src --output-format github
 
   test:
     name: Run Tests
@@ -43,15 +60,14 @@ jobs:
         with:
           version: "latest"
 
-      - name: Set up Python
-        run: uv python install 3.10
-
-      - name: Install dependencies
-        run: uv sync --extra dev
+      - name: Install test dependencies including the sentiment pipeline
+        run: uv sync --locked --extra dev --extra ml
 
       - name: Run tests (excluding integration tests)
+        env:
+          HF_HUB_OFFLINE: "1"
         run: |
-          uv run pytest tests/ -m "not integration" --cov=src/quantrl_lab --cov-report=xml
+          uv run --no-sync pytest tests/ -m "not integration" --cov=src/quantrl_lab --cov-report=xml
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
@@ -71,11 +87,8 @@ jobs:
         with:
           version: "latest"
 
-      - name: Set up Python
-        run: uv python install 3.10
-
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
 
       - name: Create compatibility test script
         run: |
@@ -119,4 +132,4 @@ jobs:
 
       - name: Run StableBaselines3 compatibility test
         run: |
-          uv run python check_env.py
+          uv run --no-sync python check_env.py
