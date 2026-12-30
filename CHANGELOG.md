@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Raised the minimum PyArrow version for the `storage` and `full` extras to 26.0.1 and updated the locked fsspec version to 2026.9.0 to address GHSA-9v8h-qqgm-4m35 and GHSA-27vj-qcqg-25rc.
 - Updated the locked dependencies, including Pillow, certifi, AnyIO, and LiteLLM.
 
 ## [0.2.0] - 2026-03-05
