@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Backtest factories now apply transaction costs, slippage, and order expiration to every data split. The default backtest slippage is now the documented 0.05% instead of the previously applied 0.1%. Rerun affected backtests before comparing results.
+
 ### Changed
 
 - Raised the minimum Python version to 3.11.5 to support patched dependencies.

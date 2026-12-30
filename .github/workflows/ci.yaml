@@ -96,6 +96,7 @@ jobs:
           import numpy as np
           from stable_baselines3.common.env_checker import check_env
           from quantrl_lab.environments.stock import SingleStockTradingEnv, SingleStockEnvConfig
+          from quantrl_lab.environments.stock.components.config import SimulationConfig
           from quantrl_lab.environments.stock.strategies.actions.standard import StandardActionStrategy
           from quantrl_lab.environments.stock.strategies.rewards import PortfolioValueChangeReward
           from quantrl_lab.environments.stock.strategies.observations import FeatureAwareObservationStrategy
@@ -110,9 +111,7 @@ jobs:
           config = SingleStockEnvConfig(
               window_size=10,
               initial_balance=10000.0,
-              transaction_cost_pct=0.001,
-              slippage=0.0005,
-              order_expiration_steps=5
+              simulation=SimulationConfig(transaction_cost_pct=0.001, slippage=0.0005, order_expiration_steps=5),
           )
 
           # Create environment

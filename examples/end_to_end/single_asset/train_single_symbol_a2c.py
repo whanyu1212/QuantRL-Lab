@@ -169,7 +169,7 @@ def main():
     builder.with_data(train_data=train_df, test_data=test_df)
     builder.with_env_params(
         initial_balance=100_000.0,
-        transaction_cost_pct=0.0,  # set to 0.0 to remove all friction and encourage aggressive trading
+        transaction_cost_pct=0.0,  # Disable commissions; market orders still incur slippage.
         window_size=WINDOW_SIZE,
     )
     builder.with_strategies(

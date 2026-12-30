@@ -12,7 +12,7 @@ from quantrl_lab.environments.core.interfaces import (
     BaseObservationStrategy,
     BaseRewardStrategy,
 )
-from quantrl_lab.environments.stock.components.config import SingleStockEnvConfig
+from quantrl_lab.environments.stock.components.config import SimulationConfig, SingleStockEnvConfig
 from quantrl_lab.environments.stock.single import SingleStockTradingEnv
 from quantrl_lab.experiments.backtesting.config.environment_config import (
     BacktestEnvironmentConfig,
@@ -42,8 +42,6 @@ class BacktestEnvironmentBuilder:
         # Environment Config
         self._env_params: Dict[str, Any] = {
             "initial_balance": 100000.0,
-            "transaction_cost_pct": 0.001,
-            "slippage": 0.0005,
             "window_size": 20,
         }
 
@@ -77,9 +75,12 @@ class BacktestEnvironmentBuilder:
         self._observation_strategy = observation
         return self
 
-    def with_env_params(self, **kwargs) -> "BacktestEnvironmentBuilder":
-        """Update environment parameters (e.g. initial_balance,
-        window_size)."""
+    def with_env_params(self, **kwargs: Any) -> "BacktestEnvironmentBuilder":
+        """Update environment parameters.
+
+        Flat transaction_cost_pct, slippage and order_expiration_steps override
+        the corresponding fields of an optional nested simulation config.
+        """
         self._env_params.update(kwargs)
         return self
 
@@ -142,6 +143,24 @@ class BacktestEnvironmentBuilder:
 
         return df
 
+    def _build_stock_config(self) -> tuple[SingleStockEnvConfig, Dict[str, Any]]:
+        """Resolve the builder's flat execution settings and record the values used by the portfolio."""
+        env_params = self._env_params.copy()
+        simulation_params: Dict[str, Any] = {"slippage": 0.0005}
+        if "simulation" in env_params:
+            simulation_params = SimulationConfig.model_validate(env_params.pop("simulation")).model_dump()
+        execution_fields = {"transaction_cost_pct", "slippage", "order_expiration_steps"}
+        for field in execution_fields:
+            if field in env_params:
+                simulation_params[field] = env_params.pop(field)
+        simulation = SimulationConfig(**simulation_params)
+        env_config_obj = SingleStockEnvConfig(**env_params, simulation=simulation)
+
+        parameters = {**env_params, **simulation.model_dump(include=execution_fields)}
+        if "simulation" in self._env_params:
+            parameters["simulation"] = simulation.model_dump()
+        return env_config_obj, parameters
+
     def build(self) -> BacktestEnvironmentConfig:
         """Build the BacktestEnvironmentConfig."""
         if self._train_data is None or self._test_data is None:
@@ -150,13 +169,12 @@ class BacktestEnvironmentBuilder:
         if not all([self._action_strategy, self._reward_strategy, self._observation_strategy]):
             raise ValueError("All strategies (action, reward, observation) must be provided.")
 
+        env_config_obj, parameters = self._build_stock_config()
+
         # Process Data (Inject Alphas)
         train_processed = self._process_data(self._train_data)
         test_processed = self._process_data(self._test_data)
         eval_processed = self._process_data(self._eval_data) if self._eval_data is not None else None
-
-        # Create Config
-        env_config_obj = SingleStockEnvConfig(**self._env_params)
 
         # Create Factories
         def create_env(data: pd.DataFrame):
@@ -190,7 +208,7 @@ class BacktestEnvironmentBuilder:
             test_env_factory=create_env(test_processed),
             eval_env_factory=create_env(eval_processed) if eval_processed is not None else None,
             parameters={
-                **self._env_params,
+                **parameters,
                 "action_strategy": self._action_strategy.__class__.__name__,
                 "reward_strategy": self._reward_strategy.__class__.__name__,
                 "observation_strategy": self._observation_strategy.__class__.__name__,
