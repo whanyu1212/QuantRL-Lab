@@ -60,10 +60,12 @@ jobs:
         with:
           version: "latest"
 
-      - name: Install dependencies
-        run: uv sync --locked --extra dev
+      - name: Install test dependencies including the sentiment pipeline
+        run: uv sync --locked --extra dev --extra ml
 
       - name: Run tests (excluding integration tests)
+        env:
+          HF_HUB_OFFLINE: "1"
         run: |
           uv run --no-sync pytest tests/ -m "not integration" --cov=src/quantrl_lab --cov-report=xml
 

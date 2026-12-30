@@ -268,7 +268,7 @@ BacktestRunner.inspect_batch(results)
 
 ## Code Conventions
 
-- **Line length**: 120 characters; single quotes (skip string normalization)
+- **Line length**: 120 characters; use Ruff’s default double-quote style
 - **Docstrings**: Google-style, required on all public APIs
 - **Type hints**: Required everywhere; use `Protocol` for interfaces
 - **Python**: 3.11.5+ required

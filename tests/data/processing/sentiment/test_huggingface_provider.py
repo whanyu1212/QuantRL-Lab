@@ -1,5 +1,8 @@
 """Tests for HuggingFaceProvider."""
 
+from importlib.util import find_spec
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -57,6 +60,29 @@ class TestHuggingFaceProviderAnalyze:
                 "sentiment_score": [0.8, 0.3],
             }
         )
+
+    @pytest.mark.skipif(find_spec("transformers") is None, reason="Requires the ml extra")
+    def test_analyze_with_local_model(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sample_news_data: pd.DataFrame
+    ) -> None:
+        """Load a tiny local BERT pipeline and score raw headlines without Hub access."""
+        monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+        from transformers import BertConfig, BertForSequenceClassification, BertTokenizer
+
+        tokens = ["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", "company", "stock", "market"]
+        tokenizer = BertTokenizer(vocab={token: i for i, token in enumerate(tokens)})
+        tokenizer.save_pretrained(tmp_path)
+        config = BertConfig(
+            vocab_size=len(tokens), hidden_size=8, num_hidden_layers=1, num_attention_heads=2, intermediate_size=16
+        )
+        BertForSequenceClassification(config).save_pretrained(tmp_path)
+
+        provider = HuggingFaceProvider(HuggingFaceConfig(model_name=str(tmp_path), batch_size=2, max_length=16))
+        result = provider.analyze(sample_news_data, SentimentConfig())
+
+        assert result["Date"].tolist() == sample_news_data["created_at"].dt.date.tolist()
+        # For a binary classifier, the most likely label has at least half the probability.
+        assert result["sentiment_score"].between(0.5, 1.0).all()
 
     def test_analyze_with_preexisting_scores(self, sample_news_with_scores):
         """Test that pre-existing scores are used without running
