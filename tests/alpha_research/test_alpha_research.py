@@ -641,7 +641,9 @@ class TestAlphaVisualizer:
         reason="plotly not installed (uv sync --extra viz)",
     )
     def test_generate_html_report(self, multiple_alpha_results, tmp_path):
-        """Test HTML report generation."""
+        """Load the matching Plotly.js once, before any chart uses it."""
+        from plotly.offline import get_plotlyjs_version
+
         viz = AlphaVisualizer()
         output_path = tmp_path / "test_report.html"
 
@@ -651,6 +653,9 @@ class TestAlphaVisualizer:
         content = output_path.read_text()
         assert "Alpha Research Report" in content
         assert "Strategy Performance" in content
+        script = f'src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js"'
+        assert content.count('src="https://cdn.plot.ly/plotly-') == 1
+        assert content.index(script) < content.index("Plotly.newPlot(")
 
     def test_fig_to_base64(self, multiple_alpha_results):
         """Test figure to base64 conversion."""
