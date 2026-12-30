@@ -420,26 +420,31 @@ class BacktestRunner:
             observation_strategy (BaseObservationStrategy): The observation strategy.
             eval_data (Optional[pd.DataFrame], optional): DataFrame for evaluation.
             initial_balance (float, optional): Initial portfolio balance.
-            transaction_cost_pct (float, optional): Transaction cost percentage.
+            transaction_cost_pct (float, optional): Transaction cost as a fraction of trade value.
+            slippage_pct (float, optional): Fractional slippage on market orders.
             window_size (int, optional): The size of the observation window.
+            order_expiration_steps (int, optional): Lifetime of pending TTL orders in steps.
 
         Returns:
             BacktestEnvironmentConfig: Configuration object containing factories and metadata.
         """
-        from quantrl_lab.environments.stock.components.config import SingleStockEnvConfig
+        from quantrl_lab.environments.stock.components.config import SimulationConfig, SingleStockEnvConfig
         from quantrl_lab.environments.stock.single import SingleStockTradingEnv
 
-        # Helper function to create a single environment factory
-        def _create_factory(data: "pd.DataFrame"):
+        config = SingleStockEnvConfig(
+            initial_balance=initial_balance,
+            window_size=window_size,
+            simulation=SimulationConfig(
+                transaction_cost_pct=transaction_cost_pct,
+                slippage=slippage_pct,
+                order_expiration_steps=order_expiration_steps,
+            ),
+        )
+
+        def _create_factory(data: pd.DataFrame) -> Callable[[], SingleStockTradingEnv]:
             return lambda: SingleStockTradingEnv(
                 data=data,
-                config=SingleStockEnvConfig(
-                    initial_balance=initial_balance,
-                    transaction_cost_pct=transaction_cost_pct,
-                    slippage=slippage_pct,
-                    window_size=window_size,
-                    order_expiration_steps=order_expiration_steps,
-                ),
+                config=config,
                 action_strategy=action_strategy,
                 reward_strategy=reward_strategy,
                 observation_strategy=observation_strategy,
@@ -448,11 +453,11 @@ class BacktestRunner:
 
         # Capture parameters for reproducibility
         parameters = {
-            "initial_balance": initial_balance,
-            "transaction_cost_pct": transaction_cost_pct,
-            "slippage_pct": slippage_pct,
-            "window_size": window_size,
-            "order_expiration_steps": order_expiration_steps,
+            "initial_balance": config.initial_balance,
+            "transaction_cost_pct": config.simulation.transaction_cost_pct,
+            "slippage_pct": config.simulation.slippage,
+            "window_size": config.window_size,
+            "order_expiration_steps": config.simulation.order_expiration_steps,
             "action_strategy": action_strategy.__class__.__name__,
             "reward_strategy": reward_strategy.__class__.__name__,
             "observation_strategy": observation_strategy.__class__.__name__,

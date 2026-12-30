@@ -67,10 +67,13 @@ env_config = (
         window_size=20,
         transaction_cost_pct=0.001,
         slippage=0.0005,
+        order_expiration_steps=5,
     )
     .build()
 )
 ```
+
+These execution settings apply to training, evaluation, and testing. Fees and slippage are fractions: `0.001` means 0.1%. Set both to zero to simulate frictionless market orders. The builder defaults to `0.0005` slippage; if you pass a nested `simulation` config, its values apply unless overridden by explicit flat settings. Direct `SingleStockEnvConfig` calls take these settings under `simulation`.
 
 The builder also accepts a custom `name` via `BacktestEnvironmentConfig` — useful for identifying results in batch runs:
 

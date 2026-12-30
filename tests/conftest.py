@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from quantrl_lab.environments.stock import SingleStockEnvConfig, SingleStockTradingEnv
+from quantrl_lab.environments.stock.components.config import SimulationConfig
 from quantrl_lab.environments.stock.strategies.actions.standard import (
     StandardActionStrategy,
 )
@@ -36,7 +37,10 @@ def stock_env_config() -> SingleStockEnvConfig:
         SingleStockEnvConfig: The generated environment config.
     """
     return SingleStockEnvConfig(
-        price_column_index=3, window_size=10, initial_balance=10000.0, transaction_cost_pct=0.001, slippage=0.0005
+        price_column_index=3,
+        window_size=10,
+        initial_balance=10000.0,
+        simulation=SimulationConfig(transaction_cost_pct=0.001, slippage=0.0005),
     )
 
 
