@@ -161,8 +161,7 @@ def select_alpha_indicators(
             unique_indicators.append(indicator)
 
     console.print(
-        f"[green]Alpha selection: {len(unique_indicators)} unique indicators "
-        f"across {len(raw_data)} symbol(s).[/green]"
+        f"[green]Alpha selection: {len(unique_indicators)} unique indicators across {len(raw_data)} symbol(s).[/green]"
     )
     return unique_indicators
 
@@ -312,9 +311,7 @@ def process_symbol(
     processed_df = processed_df.dropna()
 
     if verbose:
-        console.print(
-            f"  [cyan]{symbol}[/cyan]: {processed_df.shape} " f"(dropped {before - len(processed_df)} NaN rows)"
-        )
+        console.print(f"  [cyan]{symbol}[/cyan]: {processed_df.shape} (dropped {before - len(processed_df)} NaN rows)")
 
     if processed_df.empty:
         raise ValueError(f"DataFrame for {symbol!r} is empty after dropna — cannot proceed.")

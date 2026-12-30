@@ -11,33 +11,14 @@ repos:
 
   - repo: local
     hooks:
-      - id: black
-        name: black
-        entry: black
+      - id: ruff-check
+        name: Ruff lint and import sorting
+        entry: uv run --locked --extra dev ruff check --fix
         language: system
-        types: [python]
-        args: ["--line-length=120", "--skip-string-normalization"]
+        types_or: [python, pyi]
 
-      - id: isort
-        name: isort
-        entry: isort
+      - id: ruff-format
+        name: Ruff format
+        entry: uv run --locked --extra dev ruff format
         language: system
-        types: [python]
-        args: ["--profile", "black"]
-
-      - id: docformatter
-        name: docformatter
-        entry: docformatter
-        language: system
-        types: [python]
-        args:
-          - "--in-place"
-          - "--wrap-summaries=72"
-          - "--pre-summary-newline"
-
-      - id: flake8
-        name: flake8
-        entry: flake8
-        language: system
-        types: [python]
-        args: ["--max-line-length=120"]
+        types_or: [python, pyi]

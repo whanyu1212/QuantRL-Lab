@@ -94,7 +94,7 @@ def main():
 
     # Frequency checks for grades
     print("\nGrade Frequencies:")
-    for col in ['newGrade', 'gradingCompany']:
+    for col in ["newGrade", "gradingCompany"]:
         if col in grades.columns:
             print(f"\nTop 5 {col}:")
             print(grades[col].value_counts().head())
@@ -112,7 +112,7 @@ def main():
 
     # Frequency checks for ratings
     print("\nRating Frequencies:")
-    for col in ['rating', 'ratingRecommendation']:
+    for col in ["rating", "ratingRecommendation"]:
         if col in ratings.columns:
             print(f"\n{col} counts:")
             print(ratings[col].value_counts())
@@ -141,7 +141,7 @@ def main():
 
     sector_perf = loader.get_historical_sector_performance("Technology", start=start_date, end=end_date)
     print(f"Retrieved {len(sector_perf)} records for Technology sector")
-    if not sector_perf.empty and 'date' in sector_perf.columns:
+    if not sector_perf.empty and "date" in sector_perf.columns:
         print(f"Date range: {sector_perf['date'].min()} to {sector_perf['date'].max()}")
         print(f"Columns: {sector_perf.columns.tolist()}")
     print(sector_perf.head())
@@ -154,7 +154,7 @@ def main():
 
     industry_perf = loader.get_historical_industry_performance("Biotechnology", start=start_date, end=end_date)
     print(f"Retrieved {len(industry_perf)} records for Biotechnology industry")
-    if not industry_perf.empty and 'date' in industry_perf.columns:
+    if not industry_perf.empty and "date" in industry_perf.columns:
         print(f"Date range: {industry_perf['date'].min()} to {industry_perf['date'].max()}")
         print(f"Columns: {industry_perf.columns.tolist()}")
     print(industry_perf.head())

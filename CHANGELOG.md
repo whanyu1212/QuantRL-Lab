@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Raised the minimum Python version to 3.11.5 to support patched dependencies.
+- Replaced Black, isort, Flake8, and docformatter with Ruff for linting, import sorting, and formatting.
+- Switched the development type checker from mypy to ty.
+
+### Security
+
+- Updated the locked dependencies, including Pillow, certifi, AnyIO, and LiteLLM.
+
 ## [0.2.0] - 2026-03-05
 
 ### Added

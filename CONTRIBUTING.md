@@ -27,8 +27,8 @@ By participating in this project, you agree to maintain a respectful and inclusi
 
 ### Prerequisites
 
-- Python 3.10 or higher
-- Poetry for dependency management
+- Python 3.11.5 or higher
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) for dependency management
 - Git for version control
 - Familiarity with reinforcement learning concepts (helpful but not required)
 
@@ -57,27 +57,17 @@ We welcome contributions in several areas:
    git remote add upstream https://github.com/whanyu1212/QuantRL-Lab.git
    ```
 
-3. **Install Poetry**
+3. **Install development dependencies**
    ```bash
-   curl -sSL https://install.python-poetry.org | python3 -
+   uv sync --locked --extra dev
    ```
 
-4. **Install dependencies**
+4. **Set up pre-commit hooks**
    ```bash
-   poetry install
+   uv run --locked --extra dev pre-commit install
    ```
 
-5. **Activate virtual environment**
-   ```bash
-   poetry shell
-   ```
-
-6. **Set up pre-commit hooks**
-   ```bash
-   pre-commit install
-   ```
-
-7. **Create a branch for your work**
+5. **Create a branch for your work**
    ```bash
    git checkout -b feature/your-feature-name
    # or
@@ -139,7 +129,7 @@ Enhancement suggestions are tracked as GitHub issues. Include:
 ### Code Style
 
 We follow PEP 8 with some modifications:
-- Line length: 120 characters (configured in black)
+- Line length: 120 characters (configured in `pyproject.toml`)
 - Use type hints where appropriate
 - Write docstrings for all public functions, classes, and modules
 
@@ -148,20 +138,20 @@ We follow PEP 8 with some modifications:
 We use automated tools to maintain code quality:
 
 ```bash
-# Format code with black
-poetry run black src tests
+# Lint and sort imports, then format Python files
+uv run --locked --extra dev ruff check --fix src tests examples
+uv run --locked --extra dev ruff format src tests examples
 
-# Sort imports with isort
-poetry run isort src tests
+# Check without modifying files (as in CI)
+uv run --locked --extra dev ruff check src tests examples
+uv run --locked --extra dev ruff format --check src tests examples
 
-# Lint with flake8
-poetry run flake8 src tests
-
-# Type checking (if applicable)
-poetry run mypy src
+# Check types in the library
+uv run --locked --extra dev ty check src
 ```
 
-**Pre-commit hooks will automatically run these checks** before each commit.
+The pre-commit hooks run Ruff on staged Python files. CI reports `ty` diagnostics without blocking merges.
+To reproduce the CI type check with optional dependencies installed, run `uv run --locked --all-extras ty check src`.
 
 ### Docstring Format
 
@@ -219,16 +209,16 @@ tests/                   # Mirror src structure
 
 ```bash
 # Run all tests
-poetry run pytest tests/
+uv run --extra dev pytest tests/
 
 # Run with coverage
-poetry run pytest tests/ --cov=src/quantrl_lab --cov-report=html
+uv run --extra dev pytest tests/ --cov=src/quantrl_lab --cov-report=html
 
 # Run specific test file
-poetry run pytest tests/test_env.py
+uv run --extra dev pytest tests/environments/stock/test_env.py
 
 # Run specific test
-poetry run pytest tests/test_env.py::test_function_name
+uv run --extra dev pytest tests/environments/stock/test_env.py::test_sb3_compatibility
 ```
 
 ### Writing Tests
@@ -373,7 +363,7 @@ git checkout -b feature/amazing-new-feature
 
 # 3. Make changes and test
 # ... code code code ...
-poetry run pytest tests/
+uv run --extra dev pytest tests/
 
 # 4. Commit with pre-commit hooks
 git add .

@@ -7,7 +7,7 @@ authors = [
 ]
 license = {text = "MIT"}
 readme = "README.md"
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.11.5,<4.0"
 keywords = ["reinforcement-learning", "trading", "finance", "quantitative", "backtesting", "gymnasium", "stable-baselines3"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -16,7 +16,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Office/Business :: Financial :: Investment",
@@ -28,7 +27,8 @@ dependencies = [
     "pandas>=2.2.3,<3.0.0",
     "numpy>=2.2.6,<3.0.0",
     "yfinance>=0.2.61,<0.3.0",
-    "python-dotenv>=1.1.0,<2.0.0",
+    "aiohttp>=3.14.4,<4.0.0",
+    "python-dotenv>=1.2.2,<2.0.0",
     "gymnasium>=1.1.1,<2.0.0",
     "stable-baselines3>=2.6.0,<3.0.0",
     "seaborn>=0.13.2,<0.14.0",
@@ -47,15 +47,12 @@ dependencies = [
 [project.optional-dependencies]
 # Development tools - testing, formatting, linting
 dev = [
-    "pytest>=8.4.0,<9.0.0",
+    "pytest>=9.0.3,<10.0.0",
     "pytest-cov>=7.0.0,<8.0.0",
-    "pytest-asyncio>=0.24.0,<1.0.0",
+    "pytest-asyncio>=1.3.0,<2.0.0",
     "aioresponses>=0.7.6,<1.0.0",
-    "black>=25.1.0,<26.0.0",
-    "isort>=6.0.1,<7.0.0",
-    "flake8>=7.2.0,<8.0.0",
-    "docformatter>=1.7.7,<2.0.0",
-    "mypy>=1.16.0,<2.0.0",
+    "ruff>=0.17.8,<0.18.0",
+    "ty>=1.5.0,<2.0.0",
     "pre-commit>=4.2.0,<5.0.0",
 ]
 
@@ -69,10 +66,9 @@ notebooks = [
 
 # ML/LLM features - heavy dependencies
 ml = [
-    "transformers>=4.53.1,<5.0.0",
+    "transformers>=5.25.0,<6.0.0",
     "torch>=2.7.1,<3.0.0",
-    "litellm>=1.75.8,<2.0.0",
-    "openai==1.99.9",
+    "litellm>=1.95.0,<2.0.0",
 ]
 
 # Optuna dashboard for visualization
@@ -87,7 +83,7 @@ viz = [
 
 # Data storage optimization
 storage = [
-    "pyarrow>=20.0.0,<21.0.0",
+    "pyarrow>=23.0.1,<24.0.0",
 ]
 
 # Full installation - all optional dependencies
@@ -100,28 +96,16 @@ Homepage = "https://github.com/whanyu1212/QuantRL-Lab"
 Repository = "https://github.com/whanyu1212/QuantRL-Lab"
 Issues = "https://github.com/whanyu1212/QuantRL-Lab/issues"
 
-[tool.black]
+[tool.ruff]
+include = ["*.py", "*.pyi"]
 line-length = 120
-target-version = ['py310', 'py311']
-include = '\.pyi?$'
-exclude = '''
-/(
-    \.eggs
-  | \.git
-  | \.hg
-  | \.mypy_cache
-  | \.tox
-  | \.venv
-  | _build
-  | buck-out
-  | build
-  | dist
-)/
-'''
+target-version = "py311"
 
-[tool.isort]
-profile = "black"
-line_length = 120
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -134,11 +118,8 @@ markers = [
     "integration: mark test as integration test requiring API keys (deselect with '-m \"not integration\"')",
 ]
 
-[tool.mypy]
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = false
+[tool.ty.rules]
+unsound-return = "error"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/quantrl_lab"]
@@ -166,7 +147,7 @@ build-backend = "hatchling.build"
 dev = [
     "aioresponses>=0.7.8",
     "mkdocs>=1.6.1",
-    "mkdocs-material[imaging]>=9.7.1",
-    "mkdocstrings[python]>=1.0.1",
-    "pytest-asyncio>=0.26.0",
+    "mkdocs-material[imaging]>=9.7.7",
+    "mkdocstrings[python]>=1.0.8",
+    "pytest-asyncio>=1.3.0",
 ]

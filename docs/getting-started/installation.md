@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Python 3.10 or higher
+- Python 3.11.5 or higher
 - [uv](https://docs.astral.sh/uv/) (recommended) or pip
 
 ## Quick Install

@@ -11,7 +11,7 @@ class HedgeRecommendation(BaseModel):
     hedge_type: str = Field(
         ...,
         description=(
-            "Type of hedge: negative_correlation, inverse_sector, " "volatility_hedge, commodity_hedge, currency_hedge"
+            "Type of hedge: negative_correlation, inverse_sector, volatility_hedge, commodity_hedge, currency_hedge"
         ),
     )
     correlation: Optional[str] = Field(None, description="Historical correlation coefficient if available")

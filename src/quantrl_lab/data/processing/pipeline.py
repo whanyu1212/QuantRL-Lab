@@ -87,7 +87,7 @@ class DataPipeline:
         result = df.copy()
         for i, step in enumerate(self._steps):
             step_name = step.get_step_name()
-            logger.debug(f"Executing step {i+1}/{len(self._steps)}: {step_name}")
+            logger.debug(f"Executing step {i + 1}/{len(self._steps)}: {step_name}")
 
             try:
                 result = step.process(result, metadata)

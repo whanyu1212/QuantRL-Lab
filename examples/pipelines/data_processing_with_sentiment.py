@@ -137,9 +137,9 @@ def main():
         negative = (processed_data["sentiment_score"] < -0.1).sum()
 
         print("\nSentiment Distribution:")
-        print(f"  Positive (>0.1): {positive} days ({positive/len(processed_data)*100:.1f}%)")
-        print(f"  Neutral (-0.1 to 0.1): {neutral} days ({neutral/len(processed_data)*100:.1f}%)")
-        print(f"  Negative (<-0.1): {negative} days ({negative/len(processed_data)*100:.1f}%)")
+        print(f"  Positive (>0.1): {positive} days ({positive / len(processed_data) * 100:.1f}%)")
+        print(f"  Neutral (-0.1 to 0.1): {neutral} days ({neutral / len(processed_data) * 100:.1f}%)")
+        print(f"  Negative (<-0.1): {negative} days ({negative / len(processed_data) * 100:.1f}%)")
 
         # Show correlation with price change
         if "Close" in processed_data.columns:

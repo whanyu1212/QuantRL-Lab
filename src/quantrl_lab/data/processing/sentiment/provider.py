@@ -76,7 +76,7 @@ class HuggingFaceProvider:
                 from transformers import pipeline
             except ImportError as e:
                 raise ImportError(
-                    "Sentiment analysis requires 'transformers' and 'torch'. " "Install them with: uv sync --extra ml"
+                    "Sentiment analysis requires 'transformers' and 'torch'. Install them with: uv sync --extra ml"
                 ) from e
 
             try:
@@ -96,8 +96,7 @@ class HuggingFaceProvider:
 
                 self._pipeline = pipeline("sentiment-analysis", **pipeline_kwargs)
                 console.print(
-                    f"[green]✓ Sentiment analysis pipeline initialized with model: "
-                    f"{self.hf_config.model_name}[/green]"
+                    f"[green]✓ Sentiment analysis pipeline initialized with model: {self.hf_config.model_name}[/green]"
                 )
             except Exception as e:
                 raise RuntimeError(f"Failed to load sentiment model: {e}")

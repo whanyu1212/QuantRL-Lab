@@ -38,12 +38,9 @@ pre-commit run --files path/to/file.py    # Before committing changes
 ```
 
 Hook configuration (`.pre-commit-config.yaml`):
-- **Black**: `--line-length=120 --skip-string-normalization`
-- **isort**: `--profile black`
-- **flake8**: `--max-line-length=120`
-- **docformatter**: Google-style, `--wrap-summaries=72`
+- **Ruff**: `ruff check --fix` for linting and import sorting, then `ruff format` (120 columns).
 
-Always run `pre-commit run --files <changed_files>` after significant changes. Common failures: unused imports (flake8), line length violations, missing/malformed docstrings.
+Always run `pre-commit run --files <changed_files>` after significant changes. Common failures: unused imports, unsorted imports, and line length violations.
 
 ### Documentation
 
@@ -197,7 +194,7 @@ BacktestRunner.inspect_batch(results)
 - **Docstrings**: Google-style, required on all public APIs
 - **Type hints**: Required everywhere; use `Protocol` for interfaces
 - **Module imports**: `quantrl_lab.*` (package installed in editable mode)
-- **Python**: 3.10+ required
+- **Python**: 3.11.5+ required
 
 Google-style docstring format:
 ```python

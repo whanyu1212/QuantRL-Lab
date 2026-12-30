@@ -72,6 +72,7 @@ class TestAsyncHTTPRequestWrapperBackoff:
         assert wrapper._backoff_delay(1, rate_limited=True) == 4.0
 
 
+@pytest.mark.usefixtures("mock_response_writer")
 class TestAsyncHTTPRequestWrapperMakeRequest:
     """Tests for make_request using aioresponses mock."""
 

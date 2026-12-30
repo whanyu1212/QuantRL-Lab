@@ -60,13 +60,13 @@ echo -e "${GREEN}Pulling latest changes...${NC}"
 git pull origin $CURRENT_BRANCH
 
 # Get current version
-CURRENT_VERSION=$(poetry version -s)
+CURRENT_VERSION=$(uv version --short)
 echo "Current version: $CURRENT_VERSION"
 
 # Run tests
 echo ""
 echo -e "${GREEN}Running tests...${NC}"
-if ! poetry run pytest tests/; then
+if ! uv run --locked --extra dev pytest tests/; then
     echo -e "${RED}Tests failed! Aborting release.${NC}"
     exit 1
 fi
@@ -74,32 +74,20 @@ fi
 # Run linting
 echo ""
 echo -e "${GREEN}Running linting...${NC}"
-poetry run black --check src tests || {
-    echo -e "${YELLOW}Code formatting issues found. Running black...${NC}"
-    poetry run black src tests
-}
-
-poetry run isort --check-only src tests || {
-    echo -e "${YELLOW}Import sorting issues found. Running isort...${NC}"
-    poetry run isort src tests
-}
-
-if ! poetry run flake8 src tests; then
-    echo -e "${RED}Linting failed! Please fix the issues and try again.${NC}"
-    exit 1
-fi
+uv run --locked --extra dev ruff check src tests examples
+uv run --locked --extra dev ruff format --check src tests examples
 
 # Bump version
 echo ""
 echo -e "${GREEN}Bumping version ($VERSION_TYPE)...${NC}"
-poetry version $VERSION_TYPE
-NEW_VERSION=$(poetry version -s)
+uv version --bump "$VERSION_TYPE" --no-sync
+NEW_VERSION=$(uv version --short)
 echo "New version: $NEW_VERSION"
 
 # Commit version bump
 echo ""
 echo -e "${GREEN}Committing version bump...${NC}"
-git add pyproject.toml
+git add pyproject.toml uv.lock
 git commit -m "Bump version to $NEW_VERSION"
 
 # Create tag

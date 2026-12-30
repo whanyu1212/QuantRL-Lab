@@ -53,7 +53,7 @@ class BacktestRunner:
         start_time = time.time()
 
         if self.verbose:
-            console.print(f"\n[bold blue]{'='*60}[/bold blue]")
+            console.print(f"\n[bold blue]{'=' * 60}[/bold blue]")
             console.print(f"[bold blue]RUNNING JOB: {job.id}[/bold blue]")
             console.print(f"[cyan]Algo: {job.algorithm_class.__name__} | Env: {job.env_config.name}[/cyan]")
             if job.algorithm_config:
@@ -194,7 +194,7 @@ class BacktestRunner:
 
         for i, job in enumerate(jobs):
             if self.verbose:
-                console.print(f"\n[dim]--- Job {i+1}/{len(jobs)} ---[/dim]")
+                console.print(f"\n[dim]--- Job {i + 1}/{len(jobs)} ---[/dim]")
             results.append(self.run_job(job))
 
         if self.verbose:
@@ -237,7 +237,7 @@ class BacktestRunner:
         if "test_avg_sharpe_ratio" in metrics:
             summary_text += f"Test Sharpe: {metrics['test_avg_sharpe_ratio']:.2f}\n"
         if "test_avg_max_drawdown" in metrics:
-            summary_text += f"Test Max DD: {metrics['test_avg_max_drawdown']*100:.2f}%\n"
+            summary_text += f"Test Max DD: {metrics['test_avg_max_drawdown'] * 100:.2f}%\n"
 
         if result.top_features:
             summary_text += f"\n[bold]Top Learned Features ({result.explanation_method}):[/bold]\n"
@@ -320,9 +320,9 @@ class BacktestRunner:
         Args:
             results (List[ExperimentResult]): List of experiment results.
         """
-        console.print(f"\n[bold magenta]{'='*80}[/bold magenta]")
+        console.print(f"\n[bold magenta]{'=' * 80}[/bold magenta]")
         console.print("[bold magenta]BATCH EXPERIMENT SUMMARY[/bold magenta]")
-        console.print(f"[bold magenta]{'='*80}[/bold magenta]")
+        console.print(f"[bold magenta]{'=' * 80}[/bold magenta]")
         # Preset column removed
         table = Table(title="Batch Results", show_header=True, header_style="bold magenta")
         table.add_column("ID", style="dim", no_wrap=True)
