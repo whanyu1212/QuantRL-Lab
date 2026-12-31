@@ -1,9 +1,43 @@
-"""Integration tests for DataProcessor with new splitters."""
+"""Integration tests for DataProcessor and pipeline steps."""
 
 import pandas as pd
 import pytest
 
 from quantrl_lab.data.processing import DataProcessor
+from quantrl_lab.data.processing.processor import ProcessingMetadata
+from quantrl_lab.data.processing.steps import NumericConversionStep
+
+
+@pytest.mark.parametrize("dtype", [None, "object", "string"])
+@pytest.mark.parametrize("columns", [None, ["Open", "Volume", "missing"]])
+def test_numeric_conversion_preserves_labels_and_dates(dtype: str | None, columns: list[str] | None) -> None:
+    """Both APIs convert text prices and volumes while preserving their mutation contracts."""
+    data = pd.DataFrame(
+        {
+            "Open": ["150.0", "invalid"],
+            "Volume": ["1000", "2000"],
+            "Spread": [None, "0.50"],
+            "Notes": [None, None],
+            "Symbol": ["AAPL", "MSFT"],
+            "Timestamp": ["20240101", "20240102"],
+            "published": ["2024-01-01", "2024-01-02"],
+        },
+        dtype=dtype,
+    )
+    original = data.copy()
+    result = NumericConversionStep(columns).process(data, ProcessingMetadata())
+    pd.testing.assert_frame_equal(data, original)
+    converted = DataProcessor(data).convert_columns_to_numeric(data, columns)
+    assert converted is data
+    pd.testing.assert_frame_equal(converted, result)
+    assert pd.api.types.is_numeric_dtype(result["Open"])
+    assert result["Open"].iloc[0] == 150.0
+    assert pd.isna(result["Open"].iloc[1])
+    assert result["Volume"].tolist() == [1000, 2000]
+    assert pd.isna(result["Spread"].iloc[0])
+    assert result["Spread"].iloc[1] == (0.50 if columns is None else "0.50")
+    for col in ["Symbol", "Timestamp", "published", "Notes"]:
+        pd.testing.assert_series_equal(result[col], original[col])
 
 
 class TestDataProcessorSplitting:

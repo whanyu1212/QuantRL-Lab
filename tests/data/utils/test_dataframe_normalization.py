@@ -204,6 +204,15 @@ class TestConvertColumnsToNumeric:
         assert pd.isna(result["Open"].iloc[1])
         assert result["Open"].iloc[0] == 150.0
 
+    def test_ignore_keeps_only_unparseable_columns_unchanged(self) -> None:
+        """Conversion failures should not prevent conversion of other columns."""
+        df = pd.DataFrame({"Open": ["150.0", "invalid"], "Volume": ["1000", "2000"]})
+        result = convert_columns_to_numeric(df, errors="ignore")
+        pd.testing.assert_series_equal(result["Open"], df["Open"])
+        assert result["Volume"].tolist() == [1000, 2000]
+        with pytest.raises(ValueError):
+            convert_columns_to_numeric(df, errors="raise")
+
     def test_convert_missing_column_ignored(self):
         """Test that missing columns are ignored gracefully."""
         df = pd.DataFrame({"Open": ["150.0"]})
@@ -302,5 +311,5 @@ class TestStandardizeOHLCVDataFrame:
 
         result = standardize_ohlcv_dataframe(df, mapping, convert_numeric=False)
 
-        # Should remain as string
-        assert result["Open"].dtype == object
+        assert result["Open"].tolist() == ["150.0"]
+        assert result["Open"].dtype == df["open"].dtype

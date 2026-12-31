@@ -110,7 +110,7 @@ processed_data, metadata = processor.data_processing_pipeline(
 | `AnalystEstimatesStep` | Merges analyst grade and rating data into the DataFrame. |
 | `MarketContextStep` | Adds sector and industry relative performance features. |
 | `SentimentEnrichmentStep` | Merges news data and computes sentiment scores via a configurable provider. |
-| `NumericConversionStep` | Converts specified (or all object-type) columns to numeric, skipping date columns. |
+| `NumericConversionStep` | Converts object and string columns to numeric. Automatic selection skips symbols and dates; explicit column lists override detection. |
 | `ColumnCleanupStep` | Drops unwanted columns (e.g., raw dates, symbols) to prepare for model input. |
 
 ### Using Alpha Research to Choose Indicators (Recommended)

@@ -258,42 +258,18 @@ class DataProcessor:
 
     def convert_columns_to_numeric(self, df: pd.DataFrame, columns: Optional[List[str]] = None) -> pd.DataFrame:
         """
-        Convert specified columns to numeric, handling date columns
-        carefully.
+        Convert object and string columns to numeric in place.
 
         Args:
             df (pd.DataFrame): Input DataFrame
-            columns (Optional[List[str]]): Specific columns to convert. If None, converts all object columns.
+            columns (Optional[List[str]]): Specific columns to convert. If None, skip dates and symbols.
 
         Returns:
             pd.DataFrame: DataFrame with numeric conversions applied
         """
-        if columns is None:
-            # Only convert object columns that are not date-like
-            columns = []
-            for col in df.columns:
-                if df[col].dtype == "object":
-                    # Skip columns that look like dates
-                    if col in config.DATE_COLUMNS or col.lower() in [c.lower() for c in config.DATE_COLUMNS]:
-                        continue
-                    # Check if it's actually a date column by looking at the data
-                    sample_val = df[col].dropna().iloc[0] if not df[col].dropna().empty else None
-                    if sample_val is not None:
-                        try:
-                            pd.to_datetime(sample_val)
-                            # If conversion succeeds, it's probably a date column - skip it
-                            continue
-                        except (ValueError, TypeError):
-                            # Not a date, safe to convert to numeric
-                            columns.append(col)
-        elif not isinstance(columns, list):
-            raise ValueError(f"Invalid type for 'columns': expected list, got {type(columns).__name__}.")
+        from quantrl_lab.data.processing.steps.cleaning.conversion import convert_numeric_columns
 
-        for col in columns:
-            if col in df.columns and df[col].dtype == "object":
-                df[col] = pd.to_numeric(df[col], errors="coerce")
-
-        return df
+        return convert_numeric_columns(df, columns)
 
     def data_processing_pipeline(
         self,
