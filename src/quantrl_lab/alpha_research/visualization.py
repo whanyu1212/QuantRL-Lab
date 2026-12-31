@@ -451,7 +451,8 @@ class AlphaVisualizer:
             )
         fig_ret.add_hline(y=1.0, line_dash="dash", line_color=self.TEXT_MUTED, line_width=1, opacity=0.5)
         fig_ret.update_layout(**_plotly_theme, title="Strategy Performance (Growth of $1)", yaxis_tickprefix="$")
-        chart_returns = pio.to_html(fig_ret, full_html=False, include_plotlyjs=False)
+        # The first chart loads the matching Plotly.js for all charts, including binary-encoded series.
+        chart_returns = pio.to_html(fig_ret, full_html=False, include_plotlyjs="cdn")
 
         # ── Chart 2: Drawdowns ───────────────────────────────────────────────
         fig_dd = go.Figure()
@@ -593,7 +594,6 @@ class AlphaVisualizer:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alpha Research Report | QuantRL-Lab</title>
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {{
