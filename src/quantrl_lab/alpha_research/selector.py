@@ -1,5 +1,5 @@
 import uuid
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 from rich.console import Console
@@ -26,7 +26,7 @@ class AlphaSelector:
         metric: str = "sharpe_ratio",
         threshold: float = 0.0,
         top_k: int = 5,
-    ) -> List[Dict]:
+    ) -> List[str | Dict[str, Any]]:
         """
         Test a set of candidate indicators and return the best
         performing ones.

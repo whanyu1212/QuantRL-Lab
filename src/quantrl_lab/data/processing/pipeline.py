@@ -55,7 +55,7 @@ class DataPipeline:
         self._steps.append(step)
         return self
 
-    def execute(self, df: pd.DataFrame, symbol: str = None) -> Tuple[pd.DataFrame, ProcessingMetadata]:
+    def execute(self, df: pd.DataFrame, symbol: str | None = None) -> Tuple[pd.DataFrame, ProcessingMetadata]:
         """
         Execute all steps in the pipeline.
 

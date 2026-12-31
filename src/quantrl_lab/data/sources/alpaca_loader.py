@@ -52,27 +52,29 @@ class AlpacaDataLoader(
     DEFAULT_NEWS_SORT = "desc"
     DEFAULT_NEWS_LIMIT = 50
 
-    _stock_stream_client_instance = None
-
     def __init__(
         self,
-        api_key: str = None,
-        secret_key: str = None,
-        stock_historical_client: StockHistoricalDataClient = None,
-        stock_stream_client: StockDataStream = None,
+        api_key: str | None = None,
+        secret_key: str | None = None,
+        stock_historical_client: StockHistoricalDataClient | None = None,
+        stock_stream_client: StockDataStream | None = None,
     ):
         # `or` returns the first truthy value, so env vars serve as fallback when args are None
         self.api_key = api_key or os.environ.get("ALPACA_API_KEY")
         self.secret_key = secret_key or os.environ.get("ALPACA_SECRET_KEY")
 
+        self.stock_historical_client: StockHistoricalDataClient | None
         if stock_historical_client is not None:
             self.stock_historical_client = stock_historical_client
         else:
             self.stock_historical_client = StockHistoricalDataClient(self.api_key, self.secret_key)
 
-        if AlpacaDataLoader._stock_stream_client_instance is None:
-            AlpacaDataLoader._stock_stream_client_instance = StockDataStream(self.api_key, self.secret_key)
-        self.stock_stream_client = AlpacaDataLoader._stock_stream_client_instance
+        if stock_stream_client is not None:
+            self.stock_stream_client = stock_stream_client
+        else:
+            if not self.api_key or not self.secret_key:
+                raise AuthenticationError("Alpaca API credentials not provided")
+            self.stock_stream_client = StockDataStream(self.api_key, self.secret_key)
 
         self.subscribers = {"quotes": [], "trades": [], "bars": []}
         self._subscribed_symbols = set()
@@ -96,8 +98,20 @@ class AlpacaDataLoader(
 
     def disconnect(self) -> None:
         """Disconnect from the historical data client."""
-        if self.stock_historical_client:
-            self.stock_historical_client.close()
+        close = getattr(self.stock_historical_client, "close", None)
+        if callable(close):
+            close()
+        self.stock_historical_client = None
+
+    def _historical_client(self) -> StockHistoricalDataClient:
+        if self.stock_historical_client is None:
+            raise RuntimeError("Alpaca client disconnected; call connect() first")
+        return self.stock_historical_client
+
+    def _news_headers(self) -> dict[str, str]:
+        if not self.api_key or not self.secret_key:
+            raise AuthenticationError("Alpaca API credentials not provided")
+        return {"accept": "application/json", "APCA-API-KEY-ID": self.api_key, "APCA-API-SECRET-KEY": self.secret_key}
 
     def is_connected(self) -> bool:
         """
@@ -113,15 +127,6 @@ class AlpacaDataLoader(
             )
         except Exception:
             return False
-
-    def list_available_instruments(
-        self,
-        instrument_type: Optional[str] = None,
-        market: Optional[str] = None,
-        **kwargs,
-    ) -> List[str]:
-        # TODO
-        pass
 
     def get_historical_ohlcv_data(
         self,
@@ -170,7 +175,9 @@ class AlpacaDataLoader(
             **kwargs,
         )
 
-        bars = self.stock_historical_client.get_stock_bars(request_params)
+        bars = self._historical_client().get_stock_bars(request_params)
+        if isinstance(bars, dict):
+            raise TypeError("Expected an Alpaca BarSet, not raw data")
         bars_df = bars.df.reset_index()
         bars_df = standardize_ohlcv_columns(bars_df, ALPACA_MAPPINGS.ohlcv_columns)
         bars_df = add_date_column_from_timestamp(bars_df, timestamp_col="Timestamp")
@@ -196,7 +203,7 @@ class AlpacaDataLoader(
             Dict: Output dictionary.
         """
         request_params = StockLatestQuoteRequest(symbol_or_symbols=symbol)
-        return self.stock_historical_client.get_stock_latest_quote(request_params)
+        return self._historical_client().get_stock_latest_quote(request_params)
 
     def get_latest_trade(self, symbol: str, **kwargs: Any) -> Dict:
         """
@@ -210,7 +217,7 @@ class AlpacaDataLoader(
             Dict: Output dictionary.
         """
         request_params = StockLatestTradeRequest(symbol_or_symbols=symbol)
-        return self.stock_historical_client.get_stock_latest_trade(request_params)
+        return self._historical_client().get_stock_latest_trade(request_params)
 
     async def _trade_handler(self, trade_data: Trade):
         """Process incoming trade data."""
@@ -275,7 +282,7 @@ class AlpacaDataLoader(
         verbose: bool = False,
         silent_errors: bool = False,
         **kwargs: Any,
-    ) -> Union[pd.DataFrame, Dict]:
+    ) -> pd.DataFrame:
         """
         Get news for specified symbols from Alpaca News API.
 
@@ -300,11 +307,7 @@ class AlpacaDataLoader(
         end_str = format_date_to_string(end_dt)
 
         # Alpaca's Python SDK does not include a News API client, so requests is used directly
-        headers = {
-            "accept": "application/json",
-            "APCA-API-KEY-ID": self.api_key,
-            "APCA-API-SECRET-KEY": self.secret_key,
-        }
+        headers = self._news_headers()
 
         params = {
             "symbols": symbols_str,
@@ -402,11 +405,7 @@ class AlpacaDataLoader(
         start_str = format_date_to_string(start_dt)
         end_str = format_date_to_string(end_dt)
 
-        headers = {
-            "accept": "application/json",
-            "APCA-API-KEY-ID": self.api_key,
-            "APCA-API-SECRET-KEY": self.secret_key,
-        }
+        headers = self._news_headers()
         params = {
             "symbols": symbol,
             "start": start_str,

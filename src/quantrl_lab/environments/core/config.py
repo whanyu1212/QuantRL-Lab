@@ -1,6 +1,6 @@
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CoreEnvConfig(BaseModel):
@@ -11,5 +11,4 @@ class CoreEnvConfig(BaseModel):
     price_column_index: int = Field(..., ge=0, description="The column index for the price data.")
     max_episode_steps: Optional[int] = Field(default=None, description="Limit for the episode steps.")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

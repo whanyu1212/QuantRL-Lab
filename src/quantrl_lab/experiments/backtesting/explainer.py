@@ -80,6 +80,8 @@ class AgentExplainer:
 
         try:
             while not dones[0]:
+                if not isinstance(obs, np.ndarray):
+                    raise TypeError("Attribution requires array observations")
                 observations.append(obs[0].copy())
 
                 # --- Deep Learning Attribution (Input x Gradient) ---
@@ -90,6 +92,8 @@ class AgentExplainer:
                         action_mean = dist.mode()
                         target_val = torch.atleast_1d(action_mean.view(-1))[0]
                         target_val.backward()
+                        if obs_th.grad is None:
+                            raise RuntimeError("Policy did not produce observation gradients")
                         grad = obs_th.grad.cpu().numpy()[0]
                         attributions.append(grad * obs[0])
                     except Exception as e:

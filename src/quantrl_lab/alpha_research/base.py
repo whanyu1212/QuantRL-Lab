@@ -53,12 +53,16 @@ class VectorizedTradingStrategy(ABC):
         raise NotImplementedError("This strategy does not support continuous score generation.")
 
     @staticmethod
+    def _clip_scores(scores: pd.Series) -> pd.Series:
+        return scores.clip(-1.0, 1.0)
+
+    @staticmethod
     def _rolling_zscore(series: "pd.Series", window: int) -> "pd.Series":
         """Normalize a series to roughly [-1, 1] via rolling Z-score /
         3."""
         mean = series.rolling(window=window).mean()
         std = series.rolling(window=window).std()
-        return ((series - mean) / (std + 1e-9) / 3.0).clip(-1.0, 1.0)
+        return VectorizedTradingStrategy._clip_scores((series - mean) / (std + 1e-9) / 3.0)
 
     @abstractmethod
     def get_required_columns(self) -> list:

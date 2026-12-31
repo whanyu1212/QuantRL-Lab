@@ -234,7 +234,7 @@ class AlphaVisualizer:
         y_pos = np.arange(len(names))
 
         # Create gradient colors based on IC value
-        colors = [self.ACCENT_POSITIVE if ic >= 0 else self.ACCENT_NEGATIVE for ic in ics]
+        colors = [self.ACCENT_POSITIVE if float(ic) >= 0 else self.ACCENT_NEGATIVE for ic in ics]
 
         bars = ax.barh(y_pos, ics, color=colors, alpha=0.8, height=0.6, edgecolor="none")
 
@@ -509,7 +509,7 @@ class AlphaVisualizer:
             ],
             key=lambda x: x["ic"],
         )
-        ic_colors = [self.ACCENT_POSITIVE if d["ic"] >= 0 else self.ACCENT_NEGATIVE for d in ic_data]
+        ic_colors = [self.ACCENT_POSITIVE if float(d["ic"]) >= 0 else self.ACCENT_NEGATIVE for d in ic_data]
         fig_ic = go.Figure(
             go.Bar(
                 x=[d["ic"] for d in ic_data],

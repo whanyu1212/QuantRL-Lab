@@ -158,4 +158,24 @@ class TestGetAllOrders:
         client, mock_tc = trader
         mock_tc.get_orders.return_value = []
         client.get_all_orders("AAPL")
-        assert mock_tc.get_orders.called
+        assert mock_tc.get_orders.call_args.args[0].status == "all"
+        assert mock_tc.get_orders.call_args.args[0].symbols == ["AAPL"]
+
+    @pytest.mark.parametrize("symbols", ["AAPL", ["AAPL", "MSFT"]])
+    def test_open_orders_use_flat_symbol_list(self, trader, symbols):
+        client, mock_tc = trader
+        mock_tc.get_orders.return_value = []
+        assert client.get_all_open_orders(symbols) == []
+        assert mock_tc.get_orders.call_args.args[0].status == "open"
+        assert mock_tc.get_orders.call_args.args[0].symbols == ([symbols] if isinstance(symbols, str) else symbols)
+
+    def test_raw_response_is_not_an_order_list(self, trader):
+        client, mock_tc = trader
+        mock_tc.get_orders.return_value = {"orders": []}
+        with pytest.raises(TypeError, match="raw response"):
+            client.get_all_orders("AAPL")
+
+    def test_close_fractional_position(self, trader):
+        client, mock_tc = trader
+        client.close_position("AAPL", 0.5)
+        assert mock_tc.close_position.call_args.kwargs["close_options"].qty == "0.5"

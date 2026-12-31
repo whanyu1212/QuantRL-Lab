@@ -32,7 +32,7 @@ class SingleStockTradingEnv(gym.Env):
 
         # === Handle DataFrame input with auto-detection ===
         if isinstance(data, pd.DataFrame):
-            self.original_columns = data.columns.tolist()
+            self.original_columns: list[str] | None = data.columns.tolist()
             # Auto-detect price column if not specified
             if price_column is None:
                 self.price_column_index = auto_detect_price_column(data)
@@ -41,7 +41,10 @@ class SingleStockTradingEnv(gym.Env):
                     raise ValueError(
                         f"Price column '{price_column}' not found in DataFrame. Available columns: {list(data.columns)}"
                     )
-                self.price_column_index = data.columns.get_loc(price_column)
+                location = data.columns.get_loc(price_column)
+                if not isinstance(location, int):
+                    raise ValueError(f"Price column {price_column!r} must be unique")
+                self.price_column_index = location
             elif isinstance(price_column, int):
                 if not (0 <= price_column < len(data.columns)):
                     raise ValueError(
@@ -93,9 +96,9 @@ class SingleStockTradingEnv(gym.Env):
         self._max_steps = self.num_steps - 1  # Max indexable step (data limit)
 
         # Set max episode steps - if None, use full data length
-        self.max_episode_steps = config.max_episode_steps
-        if self.max_episode_steps is None:
-            self.max_episode_steps = self._max_steps - self.window_size + 1
+        self.max_episode_steps = (
+            config.max_episode_steps if config.max_episode_steps is not None else self._max_steps - self.window_size + 1
+        )
 
         # Track episode steps separately from data steps
         self.episode_step = 0
@@ -134,7 +137,7 @@ class SingleStockTradingEnv(gym.Env):
         self.reward_clip_range = config.rewards.clip_range
         self.prev_portfolio_value = 0.0
         self.action_type = None
-        self.decoded_action_info = {}
+        self.decoded_action_info: Dict[str, Any] = {}
         self.current_step = 0
 
     def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, bool, Dict]:

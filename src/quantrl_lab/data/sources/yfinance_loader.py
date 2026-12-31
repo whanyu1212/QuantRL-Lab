@@ -1,7 +1,7 @@
 import asyncio
 import time
 from datetime import datetime, timedelta
-from typing import Any, List, Optional, Tuple, Union
+from typing import Any, List, Optional, Tuple, Union, cast
 
 import pandas as pd
 import yfinance as yf
@@ -20,7 +20,7 @@ from quantrl_lab.data.interface import (
 from quantrl_lab.data.utils import log_dataframe_info, normalize_date_range, normalize_symbols
 
 
-class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapable):
+class YFinanceDataLoader(DataSource, FundamentalDataCapable[str], HistoricalDataCapable):
     """Yahoo Finance implementation that provides market data and
     fundamental data."""
 
@@ -48,15 +48,6 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
     def is_connected(self) -> bool:
         """yfinance uses HTTP requests - assume connected if no network issues."""
         return True
-
-    def list_available_instruments(
-        self,
-        instrument_type: Optional[str] = None,
-        market: Optional[str] = None,
-        **kwargs,
-    ) -> List[str]:
-        # TODO
-        pass
 
     def get_fundamental_data(
         self,
@@ -91,7 +82,7 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
         ] + financial_columns.get_all_statement_columns()
         available_columns = [col for col in essential_columns if col in df.columns]
 
-        return df[available_columns]
+        return cast(pd.DataFrame, df[available_columns])
 
     def _get_income_statement(self, symbol: str, frequency: str = "quarterly") -> pd.DataFrame:
         """
@@ -106,7 +97,7 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
         """
         logger.info("Fetching income statement for {symbol}", symbol=symbol)
         ticker = yf.Ticker(symbol)
-        df = ticker.get_income_stmt(freq=frequency).T.reset_index(names="Date")
+        df: pd.DataFrame = ticker.get_income_stmt(freq=frequency).T.reset_index(names="Date")
         df["Date"] = pd.to_datetime(df["Date"])
         return df
 
@@ -123,7 +114,7 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
         """
         logger.info("Fetching cash flow statement for {symbol}", symbol=symbol)
         ticker = yf.Ticker(symbol)
-        df = ticker.get_cashflow(freq=frequency).T.reset_index(names="Date")
+        df: pd.DataFrame = ticker.get_cashflow(freq=frequency).T.reset_index(names="Date")
         df["Date"] = pd.to_datetime(df["Date"])
         return df
 
@@ -140,7 +131,7 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
         """
         logger.info("Fetching balance sheet for {symbol}", symbol=symbol)
         ticker = yf.Ticker(symbol)
-        df = ticker.get_balance_sheet(freq=frequency).T.reset_index(names="Date")
+        df: pd.DataFrame = ticker.get_balance_sheet(freq=frequency).T.reset_index(names="Date")
         df["Date"] = pd.to_datetime(df["Date"])
         return df
 
@@ -195,7 +186,7 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
 
         for attempt in range(self.max_retries):
             try:
-                result = pd.DataFrame()
+                result: pd.DataFrame = pd.DataFrame()
                 for symbol in symbol_list:
                     ticker = yf.Ticker(symbol)
                     if start_dt is not None:
@@ -204,7 +195,7 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
                         )
                     else:
                         data = ticker.history(period=period, interval=timeframe, **kwargs).assign(Symbol=symbol)
-                    result = pd.concat([result, data])
+                    result = cast(pd.DataFrame, pd.concat([result, data]))
 
                 df_result = result.reset_index()
                 log_dataframe_info(df_result, f"Fetched OHLCV data for {len(symbol_list)} symbol(s)")
@@ -229,6 +220,8 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
                     )
                     return pd.DataFrame()
 
+        return pd.DataFrame()
+
     def _fetch_single_symbol(
         self,
         symbol: str,
@@ -252,11 +245,12 @@ class YFinanceDataLoader(DataSource, FundamentalDataCapable, HistoricalDataCapab
             pd.DataFrame: OHLCV data with reset index.
         """
         ticker = yf.Ticker(symbol)
+        data: pd.DataFrame
         if start_dt is not None:
             data = ticker.history(start=start_dt, end=end_dt, interval=timeframe).assign(Symbol=symbol)
         else:
             data = ticker.history(period=period or "1mo", interval=timeframe).assign(Symbol=symbol)
-        return data.reset_index()
+        return cast(pd.DataFrame, data.reset_index())
 
     async def async_fetch_ohlcv(
         self,

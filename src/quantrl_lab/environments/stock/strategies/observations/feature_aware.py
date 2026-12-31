@@ -155,7 +155,7 @@ class FeatureAwareObservationStrategy(BaseObservationStrategy):
         if self._stationary_cols_idx:
             stationary_subset = raw_window[:, self._stationary_cols_idx]
 
-            if self.normalize_stationary and hasattr(env, "original_columns"):
+            if self.normalize_stationary and env.original_columns is not None:
                 price_col_idx = env.price_column_index
                 # We need close prices for ATR normalization
                 close_prices = raw_window[:, price_col_idx]

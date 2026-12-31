@@ -45,7 +45,7 @@ class AlpacaMappings:
         Returns:
             TimeFrame: The corresponding Alpaca TimeFrame object. Defaults to TimeFrame.Day.
         """
-        return self.timeframes.get(timeframe, TimeFrame.Day)
+        return self.timeframes.get(timeframe, TimeFrame(1, TimeFrameUnit.Day))
 
 
 # Create a single instance for use across the application

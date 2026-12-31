@@ -32,6 +32,9 @@ class TestValidateAPIResponse:
         """Test that None is allowed when allow_empty=True."""
         assert validate_api_response(None, list, allow_empty=True) is True
 
+    def test_invalid_payload_returns_empty_frame(self):
+        assert convert_to_dataframe_safe("not JSON").empty
+
     def test_validate_wrong_type(self):
         """Test that wrong type returns False."""
         response = "string"

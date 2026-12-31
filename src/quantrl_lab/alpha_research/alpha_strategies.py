@@ -56,7 +56,7 @@ class TrendFollowingStrategy(VectorizedTradingStrategy):
         # Let's scale by a factor of 20 (so 5% becomes 1.0)
         scores = scores * 20.0
 
-        return scores.clip(-1.0, 1.0)
+        return self._clip_scores(scores)
 
     def get_required_columns(self) -> list:
         """
@@ -152,7 +152,7 @@ class MeanReversionStrategy(VectorizedTradingStrategy):
             # 30 → (50-30)/50 = +0.4 (Buy), 70 → (50-70)/50 = -0.4 (Sell)
             scores = (50.0 - val) / 50.0
 
-        return scores.clip(-1.0, 1.0)
+        return self._clip_scores(scores)
 
     def get_required_columns(self) -> list:
         return [self.indicator_col]
@@ -209,7 +209,7 @@ class MACDCrossoverStrategy(VectorizedTradingStrategy):
         # Scale: 1% divergence is strong.
         scores = scores * 100.0
 
-        return scores.clip(-1.0, 1.0)
+        return self._clip_scores(scores)
 
     def get_required_columns(self) -> list:
         """
@@ -360,7 +360,7 @@ class BollingerBandsStrategy(VectorizedTradingStrategy):
         # Invert so Low %B is Positive Score (Buy)
         scores = (0.5 - percent_b) * 2.0
 
-        return scores.clip(-1.0, 1.0)
+        return self._clip_scores(scores)
 
     def get_required_columns(self) -> list:
         return [self.lower_col, self.middle_col, self.upper_col, "Close"]
@@ -371,7 +371,12 @@ class StochasticStrategy(VectorizedTradingStrategy):
     """Strategy for Stochastic Oscillator - Mean reversion"""
 
     def __init__(
-        self, k_col: str, d_col: str = None, oversold: float = 20, overbought: float = 80, allow_short: bool = True
+        self,
+        k_col: str,
+        d_col: str | None = None,
+        oversold: float = 20,
+        overbought: float = 80,
+        allow_short: bool = True,
     ):
         self.k_col = k_col
         self.d_col = d_col  # Optional %D line
@@ -435,7 +440,7 @@ class StochasticStrategy(VectorizedTradingStrategy):
             return pd.Series(0.0, index=data.index)
 
         scores = (50.0 - data[self.k_col]) / 50.0
-        return scores.clip(-1.0, 1.0)
+        return self._clip_scores(scores)
 
     def get_required_columns(self) -> list:
         required = [self.k_col]
@@ -554,7 +559,7 @@ class ADXTrendStrategy(VectorizedTradingStrategy):
         direction = (pdi - mdi) / (pdi + mdi + 1e-9)
 
         scores = strength * direction
-        return scores.clip(-1.0, 1.0)
+        return self._clip_scores(scores)
 
     def get_required_columns(self) -> list:
         return [self.adx_col, self.pdi_col, self.mdi_col]
@@ -599,7 +604,7 @@ class CCIStrategy(VectorizedTradingStrategy):
 
         # Normalize assuming range +/- 200 covers most events
         scores = -data[self.indicator_col] / 200.0
-        return scores.clip(-1.0, 1.0)
+        return self._clip_scores(scores)
 
     def get_required_columns(self) -> list:
         return [self.indicator_col]

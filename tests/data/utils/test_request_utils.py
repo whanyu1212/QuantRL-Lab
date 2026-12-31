@@ -42,6 +42,13 @@ class TestHTTPRequestWrapper:
             assert result == {"data": "test"}
             mock_request.assert_called_once()
 
+    def test_retry_without_http_response(self):
+        wrapper = HTTPRequestWrapper(max_retries=1, base_delay=0)
+        success = MagicMock()
+        success.json.return_value = {"ok": True}
+        with patch("requests.request", side_effect=[requests.HTTPError(), success]):
+            assert wrapper.make_request("https://api.example.com/data") == {"ok": True}
+
     def test_retry_on_failure(self):
         """Test that wrapper retries on failure."""
         wrapper = HTTPRequestWrapper(max_retries=2, base_delay=0.01)

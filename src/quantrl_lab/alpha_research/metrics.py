@@ -1,4 +1,4 @@
-from typing import Dict, Tuple
+from typing import Dict, Tuple, cast
 
 import pandas as pd
 from scipy.stats import pearsonr, spearmanr
@@ -15,7 +15,7 @@ def calculate_forward_returns(prices: pd.Series, periods: int = 1) -> pd.Series:
     Returns:
         pd.Series: Forward returns.
     """
-    return prices.pct_change(periods).shift(-periods)
+    return cast(pd.Series, prices.pct_change(periods).shift(-periods))
 
 
 def calculate_information_coefficient(signal: pd.Series, forward_returns: pd.Series) -> float:
@@ -37,7 +37,7 @@ def calculate_information_coefficient(signal: pd.Series, forward_returns: pd.Ser
     if len(df) < 2:
         return 0.0
 
-    return df.iloc[:, 0].corr(df.iloc[:, 1])
+    return float(df.iloc[:, 0].corr(df.iloc[:, 1]))
 
 
 def calculate_pearson_ic(signal: pd.Series, forward_returns: pd.Series) -> Tuple[float, float]:
@@ -79,7 +79,7 @@ def calculate_rank_ic(signal: pd.Series, forward_returns: pd.Series) -> Tuple[fl
         return 0.0, 1.0
 
     correlation, p_value = spearmanr(df.iloc[:, 0], df.iloc[:, 1])
-    return correlation, p_value
+    return float(correlation), float(p_value)
 
 
 def calculate_autocorrelation(signal: pd.Series, lag: int = 1) -> float:
@@ -118,7 +118,7 @@ def calculate_turnover(signal: pd.Series) -> float:
     if avg_abs == 0 or pd.isna(avg_abs):
         return 0.0
 
-    return diff / avg_abs
+    return float(diff / avg_abs)
 
 
 def analyze_signal(

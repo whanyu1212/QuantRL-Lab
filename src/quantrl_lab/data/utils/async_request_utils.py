@@ -64,7 +64,7 @@ class AsyncHTTPRequestWrapper:
 
     def _backoff_delay(self, attempt: int, rate_limited: bool = False) -> float:
         """Exponential backoff; doubles for rate limit errors."""
-        delay = self.base_delay * (2**attempt)
+        delay = self.base_delay * (2.0**attempt)
         return delay * 2 if rate_limited else delay
 
     async def make_request(

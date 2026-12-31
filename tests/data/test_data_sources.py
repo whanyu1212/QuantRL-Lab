@@ -23,6 +23,18 @@ from quantrl_lab.data.sources.fmp_loader import FMPDataSource
 from quantrl_lab.data.sources.yfinance_loader import YFinanceDataLoader
 
 
+def test_injected_alpaca_clients_and_disconnect():
+    stream = MagicMock()
+    loader = AlpacaDataLoader("key", "secret", stock_historical_client=MagicMock(spec=[]), stock_stream_client=stream)
+    assert loader.stock_stream_client is stream
+    loader.disconnect()
+    assert not loader.is_connected()
+    with pytest.raises(RuntimeError, match="disconnected"):
+        loader.get_latest_quote("AAPL")
+    assert "instrument_discovery" not in loader.supported_features
+    assert "instrument_discovery" not in YFinanceDataLoader().supported_features
+
+
 class TestYFinanceDataLoader:
     """Tests for YFinanceDataLoader class."""
 
@@ -163,8 +175,6 @@ class TestAlpacaDataLoader:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_implements_required_protocols(self, mock_stream, mock_client):
         """Test that AlpacaDataLoader implements required protocols."""
-        # Reset singleton for testing
-        AlpacaDataLoader._stock_stream_client_instance = None
 
         loader = AlpacaDataLoader()
 
@@ -177,7 +187,6 @@ class TestAlpacaDataLoader:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_source_name(self, mock_stream, mock_client):
         """Test that source_name returns expected value."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
 
         assert loader.source_name == "Alpaca"
@@ -187,7 +196,6 @@ class TestAlpacaDataLoader:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_is_connected_with_valid_credentials(self, mock_stream, mock_client):
         """Test is_connected returns True with valid credentials."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
 
         assert loader.is_connected() is True
@@ -197,7 +205,6 @@ class TestAlpacaDataLoader:
     def test_is_connected_without_client(self, mock_stream, mock_client):
         """Test is_connected returns False when historical client is
         None."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader(api_key="test", secret_key="test")
 
         # Simulate uninitialized client
@@ -210,7 +217,6 @@ class TestAlpacaDataLoader:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_connect_raises_without_credentials(self, mock_stream, mock_client):
         """Test that connect raises ValueError without credentials."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         loader.api_key = None
         loader.secret_key = None
@@ -223,7 +229,6 @@ class TestAlpacaDataLoader:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_get_historical_ohlcv_data_converts_string_to_list(self, mock_stream, mock_client):
         """Test that single symbol string is converted to list."""
-        AlpacaDataLoader._stock_stream_client_instance = None
 
         # Setup mock response
         mock_bars = MagicMock()
@@ -259,7 +264,6 @@ class TestAlpacaDataLoader:
     @patch("quantrl_lab.data.sources.alpaca_loader.requests.get")
     def test_get_news_data_returns_dataframe(self, mock_requests, mock_stream, mock_client):
         """Test that get_news_data returns a DataFrame."""
-        AlpacaDataLoader._stock_stream_client_instance = None
 
         # Setup mock response
         mock_response = MagicMock()
@@ -525,7 +529,6 @@ class TestDataSourceRegistry:
         """Test that default sources are initialized."""
         from quantrl_lab.data.source_registry import DataSourceRegistry
 
-        AlpacaDataLoader._stock_stream_client_instance = None
         registry = DataSourceRegistry()
 
         assert hasattr(registry, "primary_source")
@@ -538,8 +541,6 @@ class TestDataSourceRegistry:
         """Test that get_historical_ohlcv_data delegates to primary
         source."""
         from quantrl_lab.data.source_registry import DataSourceRegistry
-
-        AlpacaDataLoader._stock_stream_client_instance = None
 
         # Setup mock response
         mock_bars = MagicMock()

@@ -2,7 +2,8 @@ import json
 from typing import Optional
 
 from dotenv import load_dotenv
-from litellm import completion
+from litellm import ModelResponse, completion
+from litellm.types.utils import ChatCompletionMessageToolCall
 from loguru import logger
 
 from quantrl_lab.screening.data_models import HedgeScreeningResult
@@ -37,7 +38,7 @@ class LLMStockScreener:
         """
         try:
             response = completion(model=self.model_name, messages=[{"role": "user", "content": "Hi"}], max_tokens=5)
-            if not response.choices:
+            if not isinstance(response, ModelResponse) or not response.choices:
                 raise RuntimeError(f"Model {self.model_name} returned empty response")
             logger.info(f"✓ Model {self.model_name} is ready")
         except Exception as e:
@@ -68,6 +69,8 @@ class LLMStockScreener:
 
         try:
             response = completion(model=self.model_name, messages=messages, **kwargs)
+            if not isinstance(response, ModelResponse) or not response.choices:
+                raise RuntimeError("Expected a non-streaming completion with at least one choice")
 
             # Handle tool calls if present
             if hasattr(response.choices[0].message, "tool_calls") and response.choices[0].message.tool_calls:
@@ -75,7 +78,10 @@ class LLMStockScreener:
                 tool_calls = response.choices[0].message.tool_calls
                 tool_info = []
                 for tool_call in tool_calls:
-                    tool_info.append(f"Tool: {tool_call.function.name}, Args: {tool_call.function.arguments}")
+                    if isinstance(tool_call, ChatCompletionMessageToolCall):
+                        tool_info.append(f"Tool: {tool_call.function.name}, Args: {tool_call.function.arguments}")
+                    else:
+                        tool_info.append(f"Tool: {tool_call.custom.name}, Input: {tool_call.custom.input}")
 
                 content = response.choices[0].message.content or ""
                 tool_summary = "\n".join(tool_info)

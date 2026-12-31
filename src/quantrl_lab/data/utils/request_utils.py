@@ -81,7 +81,7 @@ class HTTPRequestWrapper:
         if self.retry_strategy == RetryStrategy.LINEAR:
             return self.base_delay
         elif self.retry_strategy == RetryStrategy.EXPONENTIAL:
-            return self.base_delay * (2**attempt)
+            return self.base_delay * (2.0**attempt)
         else:  # RetryStrategy.NONE
             return 0
 
@@ -193,7 +193,8 @@ class HTTPRequestWrapper:
 
             except requests.exceptions.HTTPError as e:
                 # Check if rate limit error
-                is_rate_limit = self._is_rate_limit_error(e.response, None)
+                status = e.response.status_code if e.response is not None else "unknown"
+                is_rate_limit = e.response is not None and self._is_rate_limit_error(e.response, None)
 
                 if attempt < self.max_retries:
                     delay = self._calculate_retry_delay(attempt)
@@ -201,9 +202,9 @@ class HTTPRequestWrapper:
                     # Extra delay for rate limit errors
                     if is_rate_limit:
                         delay *= rate_limit_retry_multiplier
-                        logger.warning(f"Rate limit hit (HTTP {e.response.status_code}). Retrying in {delay:.2f}s...")
+                        logger.warning(f"Rate limit hit (HTTP {status}). Retrying in {delay:.2f}s...")
                     else:
-                        logger.warning(f"HTTP error {e.response.status_code}: {e}. Retrying in {delay:.2f}s...")
+                        logger.warning(f"HTTP error {status}: {e}. Retrying in {delay:.2f}s...")
 
                     time.sleep(delay)
                     attempt += 1

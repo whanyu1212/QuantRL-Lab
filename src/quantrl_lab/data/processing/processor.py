@@ -221,7 +221,10 @@ class DataProcessor:
 
         try:
             generator = SentimentFeatureGenerator(
-                self.sentiment_provider, self.sentiment_config, self.news_data, fillna_strategy
+                self.sentiment_provider if self.sentiment_provider is not None else HuggingFaceProvider(),
+                self.sentiment_config,
+                self.news_data,
+                fillna_strategy,
             )
             return generator.generate(df)
         except ValueError as e:

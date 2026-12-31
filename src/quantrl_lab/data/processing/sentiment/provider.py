@@ -83,18 +83,15 @@ class HuggingFaceProvider:
                 # Use GPU if available and device is set to 0
                 device = 0 if torch.cuda.is_available() and self.hf_config.device == 0 else -1
 
-                pipeline_kwargs = {
-                    "model": self.hf_config.model_name,
-                    "tokenizer": self.hf_config.model_name,
-                    "device": device,
-                    "truncation": self.hf_config.truncation,
-                    "top_k": self.hf_config.top_k,
-                }
-
-                if self.hf_config.max_length:
-                    pipeline_kwargs["max_length"] = self.hf_config.max_length
-
-                self._pipeline = pipeline("sentiment-analysis", **pipeline_kwargs)
+                self._pipeline = pipeline(
+                    "text-classification",
+                    model=self.hf_config.model_name,
+                    tokenizer=self.hf_config.model_name,
+                    device=device,
+                    truncation=self.hf_config.truncation,
+                    top_k=self.hf_config.top_k,
+                    max_length=self.hf_config.max_length,
+                )
                 console.print(
                     f"[green]✓ Sentiment analysis pipeline initialized with model: {self.hf_config.model_name}[/green]"
                 )

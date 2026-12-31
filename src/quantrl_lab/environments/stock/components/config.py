@@ -37,6 +37,3 @@ class SingleStockEnvConfig(CoreEnvConfig):
     # Components
     simulation: SimulationConfig = Field(default_factory=SimulationConfig)
     rewards: RewardConfig = Field(default_factory=RewardConfig)
-
-    class Config:
-        from_attributes = True  # "ORM Mode"

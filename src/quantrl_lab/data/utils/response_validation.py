@@ -14,7 +14,7 @@ from loguru import logger
 
 def validate_api_response(
     response: Any,
-    expected_type: type,
+    expected_type: type | tuple[type, ...],
     min_length: Optional[int] = None,
     allow_empty: bool = False,
     error_message: Optional[str] = None,
@@ -46,7 +46,7 @@ def validate_api_response(
 
     # Check type
     if not isinstance(response, expected_type):
-        logger.warning(f"{prefix}: Expected {expected_type.__name__}, got {type(response).__name__}")
+        logger.warning(f"{prefix}: Expected {expected_type}, got {type(response).__name__}")
         return False
 
     # Check length for collections

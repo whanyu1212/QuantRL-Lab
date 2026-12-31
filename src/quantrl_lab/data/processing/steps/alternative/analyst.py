@@ -4,6 +4,7 @@ import pandas as pd
 from rich.console import Console
 
 from quantrl_lab.data.processing.processor import ProcessingMetadata
+from quantrl_lab.data.utils.date_parsing import normalize_daily_index
 
 console = Console()
 
@@ -22,7 +23,7 @@ class AnalystEstimatesStep:
         ratings_df (pd.DataFrame): Historical ratings data.
     """
 
-    def __init__(self, grades_df: pd.DataFrame = None, ratings_df: pd.DataFrame = None):
+    def __init__(self, grades_df: pd.DataFrame | None = None, ratings_df: pd.DataFrame | None = None):
         self.grades_df = grades_df
         self.ratings_df = ratings_df
 
@@ -57,14 +58,14 @@ class AnalystEstimatesStep:
             date_col = "Date"
 
         # Normalize index to tz-naive UTC and midnight to prevent join errors
-        if isinstance(df.index, pd.DatetimeIndex):
-            if df.index.tz is not None:
-                df.index = df.index.tz_convert("UTC").tz_localize(None)
-            df.index = df.index.normalize()
+        if not isinstance(df.index, pd.DatetimeIndex):
+            raise ValueError("Analyst data requires a DatetimeIndex, Timestamp or Date column")
+        index = normalize_daily_index(df.index)
+        df.index = index
 
         # Helper to prepare month key for joining
         # We use to_period('M') to match "2023-01-03" (Data) with "2023-01-01" (Grade)
-        df["_join_month"] = df.index.to_period("M")
+        df["_join_month"] = index.to_period("M")
 
         # --- Process Grades ---
         if self.grades_df is not None and not self.grades_df.empty:

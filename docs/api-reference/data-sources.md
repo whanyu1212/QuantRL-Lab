@@ -6,6 +6,8 @@
     options:
         show_root_heading: true
 
+For fundamentals, the second positional argument is a reporting frequency for Yahoo Finance or a list of metrics for Alpha Vantage. Alpaca and Yahoo Finance do not provide instrument discovery; check `supports_feature("instrument_discovery")` before calling `list_available_instruments()`.
+
 ## Data Loaders
 
 ### Alpaca
