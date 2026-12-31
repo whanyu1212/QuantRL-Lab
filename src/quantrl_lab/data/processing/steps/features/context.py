@@ -51,7 +51,7 @@ class MarketContextStep:
             for col in ["Timestamp", "Date", "date"]:
                 if col in df.columns:
                     df[col] = pd.to_datetime(df[col])
-                    df.set_index(col, inplace=True)
+                    df = df.set_index(col)
                     date_col = col
                     temp_index = True
                     break
@@ -67,7 +67,7 @@ class MarketContextStep:
             sector_df = self.sector_perf_df.copy()
             if "date" in sector_df.columns:
                 sector_df["date"] = pd.to_datetime(sector_df["date"])
-                sector_df.set_index("date", inplace=True)
+                sector_df = sector_df.set_index("date")
 
                 if isinstance(sector_df.index, pd.DatetimeIndex):
                     if sector_df.index.tz is not None:
@@ -89,7 +89,7 @@ class MarketContextStep:
             ind_df = self.industry_perf_df.copy()
             if "date" in ind_df.columns:
                 ind_df["date"] = pd.to_datetime(ind_df["date"])
-                ind_df.set_index("date", inplace=True)
+                ind_df = ind_df.set_index("date")
 
                 if isinstance(ind_df.index, pd.DatetimeIndex):
                     if ind_df.index.tz is not None:
@@ -105,7 +105,7 @@ class MarketContextStep:
 
         # Restore index if we changed it temporarily
         if temp_index and date_col:
-            df.reset_index(inplace=True)
+            df = df.reset_index()
 
         return df
 

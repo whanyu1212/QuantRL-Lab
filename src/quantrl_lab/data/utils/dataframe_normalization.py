@@ -33,8 +33,7 @@ def standardize_ohlcv_columns(
         >>> mapping = {'date': 'Timestamp', 'open': 'Open', 'close': 'Close'}
         >>> df = standardize_ohlcv_columns(df, mapping)
     """
-    df_copy = df.copy()
-    df_copy.rename(columns=column_mapping, inplace=True)
+    df_copy = df.rename(columns=column_mapping)
 
     if drop_unmapped:
         # Keep only columns that are values in the mapping (standardized names)
@@ -139,13 +138,7 @@ def sort_by_timestamp(
     if timestamp_col not in df.columns:
         raise ValueError(f"Timestamp column '{timestamp_col}' not found in DataFrame")
 
-    df_copy = df.copy()
-    df_copy.sort_values(timestamp_col, ascending=ascending, inplace=True)
-
-    if reset_index:
-        df_copy.reset_index(drop=True, inplace=True)
-
-    return df_copy
+    return df.sort_values(timestamp_col, ascending=ascending, ignore_index=reset_index)
 
 
 def convert_columns_to_numeric(

@@ -266,7 +266,7 @@ class AlphaVantageDataLoader(
             )
             log_dataframe_info(df, f"Retrieved {data_type} records", symbol=symbols)
 
-        df.reset_index(inplace=True)
+        df = df.reset_index()
         df["Date"] = df["Date"].dt.strftime("%Y-%m-%d")
 
         return df
@@ -396,7 +396,7 @@ class AlphaVantageDataLoader(
             return news_df
 
         if "time_published" in news_df.columns:
-            news_df.rename(columns={"time_published": "created_at"}, inplace=True)
+            news_df = news_df.rename(columns={"time_published": "created_at"})
         else:
             logger.error(f"Expected 'time_published' column not found in news data for {tickers}")
             logger.debug(f"Available columns: {list(news_df.columns)}")

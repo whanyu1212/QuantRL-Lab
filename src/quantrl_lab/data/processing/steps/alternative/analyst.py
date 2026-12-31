@@ -49,11 +49,11 @@ class AnalystEstimatesStep:
             pass  # Index is already good
         elif "Timestamp" in df.columns:
             df["Timestamp"] = pd.to_datetime(df["Timestamp"])
-            df.set_index("Timestamp", inplace=True)
+            df = df.set_index("Timestamp")
             date_col = "Timestamp"
         elif "Date" in df.columns:
             df["Date"] = pd.to_datetime(df["Date"])
-            df.set_index("Date", inplace=True)
+            df = df.set_index("Date")
             date_col = "Date"
 
         # Normalize index to tz-naive UTC and midnight to prevent join errors
@@ -92,10 +92,10 @@ class AnalystEstimatesStep:
 
                 # Restore index
                 if date_col:
-                    merged.set_index(date_col, inplace=True)
+                    merged = merged.set_index(date_col)
                 else:
                     # Fallback if date_col wasn't explicitly tracked (shouldn't happen given logic above)
-                    merged.set_index(df.index.name or "index", inplace=True)
+                    merged = merged.set_index(df.index.name or "index")
 
                 df = merged
 
@@ -121,9 +121,9 @@ class AnalystEstimatesStep:
 
                 # Restore index
                 if date_col:
-                    merged.set_index(date_col, inplace=True)
+                    merged = merged.set_index(date_col)
                 else:
-                    merged.set_index(df.index.name or "index", inplace=True)
+                    merged = merged.set_index(df.index.name or "index")
 
                 df = merged
 
@@ -133,7 +133,7 @@ class AnalystEstimatesStep:
 
         # Reset index if we changed it
         if date_col:
-            df.reset_index(inplace=True)
+            df = df.reset_index()
 
         return df
 

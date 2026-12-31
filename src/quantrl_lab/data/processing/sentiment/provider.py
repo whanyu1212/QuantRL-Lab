@@ -186,12 +186,11 @@ class HuggingFaceProvider:
         aggregated = text_data.groupby(config.date_column).agg({config.sentiment_score_column: "mean"}).reset_index()
 
         # Rename columns to standard format
-        aggregated.rename(
+        aggregated = aggregated.rename(
             columns={
                 config.date_column: "Date",
                 config.sentiment_score_column: "sentiment_score",
             },
-            inplace=True,
         )
 
         if aggregated.empty:
