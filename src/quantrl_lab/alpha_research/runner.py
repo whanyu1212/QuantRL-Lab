@@ -278,7 +278,7 @@ class AlphaRunner:
         if rename_map:
             if self.verbose:
                 console.print(f"[yellow]Auto-normalising column names: {rename_map}[/yellow]")
-            data.rename(columns=rename_map, inplace=True)
+            data.columns = data.columns.map(lambda col: rename_map.get(col, col))
         if data.empty:
             raise ValueError("Data is empty")
 

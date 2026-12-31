@@ -178,7 +178,7 @@ class RobustnessTester:
 
         df = pd.DataFrame(period_metrics)
         if not df.empty:
-            df.set_index("Period", inplace=True)
+            df = df.set_index("Period")
         return df
 
     def plot_parameter_heatmap(

@@ -285,7 +285,7 @@ class FMPDataSource(
 
         if "date" in df.columns:
             df["date"] = pd.to_datetime(df["date"])
-            df.sort_values("date", inplace=True)
+            df = df.sort_values("date")
 
         logger.success(
             "Fetched {n} historical grades for {symbol}",
@@ -323,7 +323,7 @@ class FMPDataSource(
 
         if "date" in df.columns:
             df["date"] = pd.to_datetime(df["date"])
-            df.sort_values("date", inplace=True)
+            df = df.sort_values("date")
 
         logger.success(
             "Fetched {n} historical ratings for {symbol}",
@@ -386,7 +386,7 @@ class FMPDataSource(
 
         if "date" in df.columns:
             df["date"] = pd.to_datetime(df["date"])
-            df.sort_values("date", inplace=True)
+            df = df.sort_values("date")
 
         log_dataframe_info(df, "Fetched sector performance", symbol=sector)
 
@@ -451,7 +451,7 @@ class FMPDataSource(
 
         if "date" in df.columns:
             df["date"] = pd.to_datetime(df["date"])
-            df.sort_values("date", inplace=True)
+            df = df.sort_values("date")
 
         log_dataframe_info(df, "Fetched industry performance", symbol=industry)
 
@@ -643,7 +643,7 @@ class FMPDataSource(
         df = pd.DataFrame(data)
         if "date" in df.columns:
             df["date"] = pd.to_datetime(df["date"])
-            df.sort_values("date", inplace=True)
+            df = df.sort_values("date")
         return symbol, df
 
     async def async_fetch_company_profile(
@@ -691,7 +691,7 @@ class FMPDataSource(
         df = convert_to_dataframe_safe(data or [], symbol=sector)
         if not df.empty and "date" in df.columns:
             df["date"] = pd.to_datetime(df["date"])
-            df.sort_values("date", inplace=True)
+            df = df.sort_values("date")
         return sector, df
 
     async def async_fetch_industry_perf(
@@ -719,5 +719,5 @@ class FMPDataSource(
         df = convert_to_dataframe_safe(data or [], symbol=industry)
         if not df.empty and "date" in df.columns:
             df["date"] = pd.to_datetime(df["date"])
-            df.sort_values("date", inplace=True)
+            df = df.sort_values("date")
         return industry, df
