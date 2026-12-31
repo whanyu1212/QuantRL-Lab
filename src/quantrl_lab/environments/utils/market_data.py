@@ -102,6 +102,6 @@ def calc_trend(prices: np.ndarray) -> float:
 
     max_price = np.max(prices)
     if max_price > 1e-9:
-        return slope / max_price
+        return float(slope / max_price)
 
     return 0.0

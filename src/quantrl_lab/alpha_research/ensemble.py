@@ -53,9 +53,16 @@ class AlphaEnsemble:
         for r in self.results:
             # Descriptive key: indicator name + short job id (unique within a batch)
             col_key = f"{r.job.indicator_name}_{r.job.id}"
+            if r.equity_curve is None:
+                raise ValueError(f"Missing equity curve for {col_key}")
             returns_dict[col_key] = r.equity_curve.pct_change().fillna(0)
 
         return pd.DataFrame(returns_dict)
+
+    @staticmethod
+    def _normalized_equity(returns: pd.Series) -> pd.Series:
+        equity = (1 + returns).cumprod()
+        return pd.Series(equity / equity.iloc[0], index=returns.index)
 
     def _equal_weight(self) -> pd.Series:
         """Combine strategies with equal weights."""
@@ -63,8 +70,7 @@ class AlphaEnsemble:
         # Average daily returns across all strategies (rebalanced daily)
         combined_returns = returns_df.mean(axis=1)
         # Reconstruct equity curve starting at 1.0
-        equity = (1 + combined_returns).cumprod()
-        return equity / equity.iloc[0]
+        return self._normalized_equity(combined_returns)
 
     def _inverse_volatility(self) -> pd.Series:
         """
@@ -91,8 +97,7 @@ class AlphaEnsemble:
         # Calculate weighted average returns
         combined_returns = returns_df.dot(weights)
 
-        equity = (1 + combined_returns).cumprod()
-        return equity / equity.iloc[0]
+        return self._normalized_equity(combined_returns)
 
     def _ic_weighted(self) -> pd.Series:
         """
@@ -121,8 +126,7 @@ class AlphaEnsemble:
         # Calculate weighted average returns
         combined_returns = returns_df.dot(weights)
 
-        equity = (1 + combined_returns).cumprod()
-        return equity / equity.iloc[0]
+        return self._normalized_equity(combined_returns)
 
     def _sharpe_weighted(self) -> pd.Series:
         """Combine strategies based on their historical Sharpe Ratio."""
@@ -144,5 +148,4 @@ class AlphaEnsemble:
         weights = weights / weights.sum()
 
         combined_returns = returns_df.dot(weights)
-        equity = (1 + combined_returns).cumprod()
-        return equity / equity.iloc[0]
+        return self._normalized_equity(combined_returns)

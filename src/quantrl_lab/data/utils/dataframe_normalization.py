@@ -7,7 +7,7 @@ data transformation duplication across different data source
 implementations.
 """
 
-from typing import Dict, List, Literal, Optional
+from typing import Dict, List, Literal, Optional, cast
 
 import pandas as pd
 from loguru import logger
@@ -39,7 +39,7 @@ def standardize_ohlcv_columns(
         # Keep only columns that are values in the mapping (standardized names)
         standard_columns = set(column_mapping.values())
         existing_standard_columns = [col for col in df_copy.columns if col in standard_columns]
-        df_copy = df_copy[existing_standard_columns]
+        df_copy = cast(pd.DataFrame, df_copy[existing_standard_columns])
 
     return df_copy
 
@@ -69,7 +69,7 @@ def add_symbol_column(
     if position == "start":
         # Move Symbol to first column
         cols = ["Symbol"] + [col for col in df_copy.columns if col != "Symbol"]
-        df_copy = df_copy[cols]
+        df_copy = cast(pd.DataFrame, df_copy[cols])
 
     return df_copy
 

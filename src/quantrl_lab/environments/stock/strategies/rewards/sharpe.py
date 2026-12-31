@@ -75,7 +75,7 @@ class DifferentialSharpeReward(BaseRewardStrategy):
         # This scales the current return by the historical volatility environment.
         # If volatility is high, large returns are needed to get the same reward.
 
-        return excess_ret / std_dev
+        return float(excess_ret / std_dev)
 
     def on_step_end(self, env: TradingEnvProtocol):
         pass

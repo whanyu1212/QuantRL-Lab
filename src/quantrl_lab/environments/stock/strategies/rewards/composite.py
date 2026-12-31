@@ -129,5 +129,6 @@ class CompositeReward(BaseRewardStrategy):
         should persist across episodes for stability.
         """
         for strategy in self.strategies:
-            if hasattr(strategy, "reset"):
-                strategy.reset()
+            reset = getattr(strategy, "reset", None)
+            if callable(reset):
+                reset()

@@ -1,7 +1,6 @@
 import os
-from typing import List, Union
+from typing import List, TypeVar, Union
 
-import alpaca
 from alpaca.trading.client import TradingClient
 from alpaca.trading.enums import (
     AssetClass,
@@ -11,6 +10,7 @@ from alpaca.trading.enums import (
     QueryOrderStatus,
     TimeInForce,
 )
+from alpaca.trading.models import Asset, Order, Position, TradeAccount
 from alpaca.trading.requests import (
     ClosePositionRequest,
     GetAssetsRequest,
@@ -29,6 +29,16 @@ from loguru import logger
 load_dotenv()
 
 
+_T = TypeVar("_T")
+
+
+def _model_response(response: _T | dict[str, object]) -> _T:
+    # This client uses the SDK's default raw_data=False.
+    if isinstance(response, dict):
+        raise TypeError("Expected Alpaca models, not a raw response")
+    return response
+
+
 class AlpacaTradingClient:
     """
     Alpaca Trading Client interface to interact with Alpaca Trading API.
@@ -37,7 +47,7 @@ class AlpacaTradingClient:
     directly.
     """
 
-    def __init__(self, api_key: str = None, secret_key: str = None, paper_trading: bool = True):
+    def __init__(self, api_key: str | None = None, secret_key: str | None = None, paper_trading: bool = True):
         self.api_key = api_key if api_key else os.getenv("ALPACA_API_KEY")
         self.secret_key = secret_key if secret_key else os.getenv("ALPACA_SECRET_KEY")
         self.paper_trading = paper_trading
@@ -51,17 +61,17 @@ class AlpacaTradingClient:
         except Exception as e:
             logger.error(f"Failed to connect to Alpaca Trading API: {e}")
 
-    def get_account_details(self) -> alpaca.trading.models.TradeAccount:
+    def get_account_details(self) -> TradeAccount:
         account = self.trading_client.get_account()
         logger.info(f"Account details have been retrieved:{account}")
-        return account
+        return _model_response(account)
 
     # streams for a long time, not very useful, keeping here for completeness
     def get_all_assets(
         self,
         asset_class: AssetClass = AssetClass.US_EQUITY,
         asset_status: AssetStatus = AssetStatus.ACTIVE,
-    ) -> List[alpaca.trading.models.Asset]:
+    ) -> List[Asset]:
         """
         Get all assets that are currently available for trading on
         Alpaca.
@@ -71,13 +81,13 @@ class AlpacaTradingClient:
             asset_status (AssetStatus, optional): Defaults to AssetStatus.ACTIVE.
 
         Returns:
-            List[alpaca.trading.models.Asset]: List of assets that match the search criteria.
+            List[Asset]: List of assets that match the search criteria.
         """
         search_params = GetAssetsRequest(asset_class=asset_class, status=asset_status)
         assets = self.trading_client.get_all_assets(search_params)
-        return assets
+        return _model_response(assets)
 
-    def get_account_assets_by_symbol(self, symbol: str) -> alpaca.trading.models.Asset:
+    def get_account_assets_by_symbol(self, symbol: str) -> Asset:
         """
         Get asset details for a specific symbol.
 
@@ -85,11 +95,11 @@ class AlpacaTradingClient:
             symbol (str): Symbol of the asset to get details for.
 
         Returns:
-            alpaca.trading.models.Asset: Asset details for the provided symbol.
+            Asset: Asset details for the provided symbol.
         """
         asset = self.trading_client.get_asset(symbol)
         logger.info(f"Asset details for {symbol} have been retrieved:{asset}")
-        return asset
+        return _model_response(asset)
 
     # oto and oco orders are not supported here due to complexity
     # and the fact that they are not used very often
@@ -97,16 +107,16 @@ class AlpacaTradingClient:
         self,
         symbol: str,
         side: OrderSide,
-        qty: Union[int, float] = None,
-        notional: float = None,
+        qty: Union[int, float] | None = None,
+        notional: float | None = None,
         order_type: str = "market",  # market, limit, stop, stop_limit, trailing_stop, bracket
         time_in_force: TimeInForce = TimeInForce.DAY,
-        limit_price: float = None,
-        stop_price: float = None,
-        trail_percent: float = None,
-        take_profit_price: float = None,
-        stop_loss_price: float = None,
-    ) -> alpaca.trading.models.Order:
+        limit_price: float | None = None,
+        stop_price: float | None = None,
+        trail_percent: float | None = None,
+        take_profit_price: float | None = None,
+        stop_loss_price: float | None = None,
+    ) -> Order:
         """
         Create an order with the specified parameters, automatically
         selecting the appropriate order type.
@@ -126,7 +136,7 @@ class AlpacaTradingClient:
             stop_loss_price (float, optional): Required for bracket orders.
 
         Returns:
-            alpaca.trading.models.Order: Details of the submitted order
+            Order: Details of the submitted order
 
         Note:
             You must provide either qty OR notional, not both.
@@ -235,11 +245,11 @@ class AlpacaTradingClient:
     def _create_market_order(
         self,
         symbol: str,
-        qty: Union[int, float] = None,
-        notional: float = None,
-        side: OrderSide = None,
+        qty: Union[int, float] | None = None,
+        notional: float | None = None,
+        side: OrderSide | None = None,
         time_in_force: TimeInForce = TimeInForce.DAY,
-    ) -> alpaca.trading.models.Order:
+    ) -> Order:
         """
         Create a market order using either quantity of shares or dollar
         amount (notional).
@@ -252,7 +262,7 @@ class AlpacaTradingClient:
             time_in_force (TimeInForce, optional): How long the order should be active. Defaults to TimeInForce.DAY.
 
         Returns:
-            alpaca.trading.models.Order: Details of the submitted order
+            Order: Details of the submitted order
 
         Note:
             You must provide either qty OR notional, not both.
@@ -276,17 +286,17 @@ class AlpacaTradingClient:
         else:
             logger.info(f"Market Order of ${notional} for {symbol} has been placed.")
 
-        return market_order
+        return _model_response(market_order)
 
     def _create_limit_order(
         self,
         symbol: str,
         limit_price: float,
-        qty: Union[int, float] = None,
-        notional: float = None,
-        side: OrderSide = None,
+        qty: Union[int, float] | None = None,
+        notional: float | None = None,
+        side: OrderSide | None = None,
         time_in_force: TimeInForce = TimeInForce.DAY,
-    ) -> alpaca.trading.models.Order:
+    ) -> Order:
         """
         Create a limit order using either quantity of shares or dollar
         amount (notional).
@@ -300,7 +310,7 @@ class AlpacaTradingClient:
             time_in_force (TimeInForce, optional): How long the order should be active. Defaults to TimeInForce.DAY.
 
         Returns:
-            alpaca.trading.models.Order: Details of the submitted order
+            Order: Details of the submitted order
 
         Note:
             You must provide either qty OR notional, not both.
@@ -325,7 +335,7 @@ class AlpacaTradingClient:
         else:
             logger.info(f"Limit Order of ${notional} for {symbol} at ${limit_price} has been placed.")
 
-        return limit_order
+        return _model_response(limit_order)
 
     # Stop order is a market order that is
     # only executed when the price of the asset reaches a certain level.
@@ -333,11 +343,11 @@ class AlpacaTradingClient:
         self,
         symbol: str,
         stop_price: float,
-        qty: Union[int, float] = None,
-        notional: float = None,
-        side: OrderSide = None,
+        qty: Union[int, float] | None = None,
+        notional: float | None = None,
+        side: OrderSide | None = None,
         time_in_force: TimeInForce = TimeInForce.DAY,
-    ) -> alpaca.trading.models.Order:
+    ) -> Order:
         """
         Create a stop order using either quantity of shares or dollar
         amount (notional).
@@ -351,7 +361,7 @@ class AlpacaTradingClient:
             time_in_force (TimeInForce, optional): How long the order should be active. Defaults to TimeInForce.DAY.
 
         Returns:
-            alpaca.trading.models.Order: Details of the submitted order
+            Order: Details of the submitted order
 
         Note:
             You must provide either qty OR notional, not both.
@@ -376,18 +386,18 @@ class AlpacaTradingClient:
         else:
             logger.info(f"Stop Order of ${notional} for {symbol} at ${stop_price} has been placed.")
 
-        return stop_order
+        return _model_response(stop_order)
 
     def _create_stop_limit_order(
         self,
         symbol: str,
         stop_price: float,
         limit_price: float,
-        qty: Union[int, float] = None,
-        notional: float = None,
-        side: OrderSide = None,
+        qty: Union[int, float] | None = None,
+        notional: float | None = None,
+        side: OrderSide | None = None,
         time_in_force: TimeInForce = TimeInForce.DAY,
-    ) -> alpaca.trading.models.Order:
+    ) -> Order:
         """
         Create a stop limit order using either quantity of shares or
         dollar amount (notional).
@@ -402,7 +412,7 @@ class AlpacaTradingClient:
             time_in_force (TimeInForce, optional): How long the order should be active. Defaults to TimeInForce.DAY.
 
         Returns:
-            alpaca.trading.models.Order: Details of the submitted order
+            Order: Details of the submitted order
 
         Note:
             You must provide either qty OR notional, not both.
@@ -434,17 +444,17 @@ class AlpacaTradingClient:
                 f"and limit price ${limit_price} has been placed."
             )
 
-        return stop_limit_order
+        return _model_response(stop_limit_order)
 
     def _create_trailing_stop_order(
         self,
         symbol: str,
         trail_percent: float = 0.2,
-        qty: Union[int, float] = None,
-        notional: float = None,
-        side: OrderSide = None,
+        qty: Union[int, float] | None = None,
+        notional: float | None = None,
+        side: OrderSide | None = None,
         time_in_force: TimeInForce = TimeInForce.DAY,
-    ) -> alpaca.trading.models.Order:
+    ) -> Order:
         """
         Create a trailing stop order using either quantity of shares or
         dollar amount (notional).
@@ -458,7 +468,7 @@ class AlpacaTradingClient:
             time_in_force (TimeInForce, optional): How long the order should be active. Defaults to TimeInForce.DAY.
 
         Returns:
-            alpaca.trading.models.Order: Details of the submitted order
+            Order: Details of the submitted order
 
         Note:
             You must provide either qty OR notional, not both.
@@ -485,18 +495,18 @@ class AlpacaTradingClient:
         else:
             logger.info(f"Trailing Stop Order of ${notional} for {symbol} with {trail_percent}% trail has been placed.")
 
-        return trailing_stop_order
+        return _model_response(trailing_stop_order)
 
     def _create_bracket_order(
         self,
         symbol: str,
-        qty: Union[int, float] = None,
-        notional: float = None,
-        take_profit_price: float = None,
-        stop_loss_price: float = None,
-        side: OrderSide = None,
+        qty: Union[int, float] | None = None,
+        notional: float | None = None,
+        take_profit_price: float | None = None,
+        stop_loss_price: float | None = None,
+        side: OrderSide | None = None,
         time_in_force: TimeInForce = TimeInForce.DAY,
-    ) -> alpaca.trading.models.Order:
+    ) -> Order:
         """
         Create a bracket order with take profit and stop loss using
         either quantity or notional value.
@@ -513,7 +523,7 @@ class AlpacaTradingClient:
             time_in_force (TimeInForce, optional): How long the order should be active. Defaults to TimeInForce.DAY.
 
         Returns:
-            alpaca.trading.models.Order: Details of the submitted order
+            Order: Details of the submitted order
 
         Note:
             You must provide either qty OR notional, not both.
@@ -558,9 +568,9 @@ class AlpacaTradingClient:
                 f"and stop loss at ${stop_loss_price} has been placed."
             )
 
-        return bracket_order
+        return _model_response(bracket_order)
 
-    def get_all_orders(self, symbol: Union[str, List[str]]) -> List[alpaca.trading.models.Order]:
+    def get_all_orders(self, symbol: Union[str, List[str]]) -> List[Order]:
         """
         Get all orders (regardless of status) for the specified
         symbol(s).
@@ -569,17 +579,12 @@ class AlpacaTradingClient:
             symbol (Union[str, List[str]]): Symbol(s) of the asset(s) to get orders for.
 
         Returns:
-            List[alpaca.trading.models.Order]: List of orders that match the search criteria.
+            List[Order]: List of orders that match the search criteria.
         """
 
-        if isinstance(symbol, str):
-            symbol = [symbol]
+        return self._get_orders(symbol, QueryOrderStatus.ALL)
 
-        req = GetOrdersRequest(status=QueryOrderStatus.ALL, symbols=symbol)
-        orders = self.trading_client.get_orders(req)
-        return orders
-
-    def get_all_open_orders(self, symbol: Union[str, List[str]]) -> List[alpaca.trading.models.Order]:
+    def get_all_open_orders(self, symbol: Union[str, List[str]]) -> List[Order]:
         """
         Get all open orders for the specified symbol(s).
 
@@ -587,29 +592,29 @@ class AlpacaTradingClient:
             symbol (Union[str, List[str]]): Symbol(s) of the asset(s) to get open orders for.
 
         Returns:
-            List[alpaca.trading.models.Order]: List of open orders that match the search criteria.
+            List[Order]: List of open orders that match the search criteria.
         """
-        if isinstance(symbol, str):
-            symbol = [symbol]
-        req = GetOrdersRequest(status=QueryOrderStatus.OPEN, symbols=[symbol])
-        open_orders = self.trading_client.get_orders(req)
-        return open_orders
+        return self._get_orders(symbol, QueryOrderStatus.OPEN)
+
+    def _get_orders(self, symbol: str | list[str], status: QueryOrderStatus) -> list[Order]:
+        symbols = [symbol] if isinstance(symbol, str) else symbol
+        return _model_response(self.trading_client.get_orders(GetOrdersRequest(status=status, symbols=symbols)))
 
     def cancel_all_orders(self) -> None:
         """Cancel all open orders for the account."""
         self.trading_client.cancel_orders()
 
-    def get_all_positions(self) -> List[alpaca.trading.models.Position]:
+    def get_all_positions(self) -> List[Position]:
         """
         Get all open positions for the account.
 
         Returns:
-            List[alpaca.trading.models.Position]: List of open positions.
+            List[Position]: List of open positions.
         """
         positions = self.trading_client.get_all_positions()
-        return positions
+        return _model_response(positions)
 
-    def get_open_position_by_symbol(self, symbol: str) -> alpaca.trading.models.Position:
+    def get_open_position_by_symbol(self, symbol: str) -> Position:
         """
         Get open position for a specific symbol.
 
@@ -617,10 +622,10 @@ class AlpacaTradingClient:
             symbol (str): Symbol of the asset to get position for.
 
         Returns:
-            alpaca.trading.models.Position: Open position for the provided symbol.
+            Position: Open position for the provided symbol.
         """
         position = self.trading_client.get_open_position(symbol_or_asset_id=symbol)
-        return position
+        return _model_response(position)
 
     def close_position(self, symbol: str, qty: Union[int, float]) -> None:
         """
@@ -634,7 +639,7 @@ class AlpacaTradingClient:
         self.trading_client.close_position(
             symbol_or_asset_id=symbol,
             close_options=ClosePositionRequest(
-                qty=qty,
+                qty=str(qty),
             ),
         )
 
@@ -648,4 +653,3 @@ if __name__ == "__main__":
     alpaca_client.connect_client()
     account_details = alpaca_client.get_account_details()
     account_details = alpaca_client.get_account_assets_by_symbol("AAPL")
-    market_order = alpaca_client._create_market_order("AAPL", 1, OrderSide.BUY)

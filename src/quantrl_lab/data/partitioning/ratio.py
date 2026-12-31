@@ -70,7 +70,7 @@ class RatioSplitter:
 
         total_len = len(df)
         start_idx = 0
-        split_data = {}
+        split_data: dict[str, pd.DataFrame] = {}
         metadata_ranges = {}
         metadata_shapes = {}
 

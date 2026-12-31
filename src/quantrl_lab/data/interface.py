@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Any, List, Optional, Protocol, Union, runtime_checkable
+from typing import Any, List, Optional, Protocol, TypeVar, Union, runtime_checkable
 
 import pandas as pd
 
@@ -183,11 +183,11 @@ class LiveDataCapable(Protocol):
     - get_latest_trade
     """
 
-    def get_latest_quote(self, symbols: Union[str, List[str]], **kwargs) -> pd.DataFrame:
+    def get_latest_quote(self, symbol: str, **kwargs) -> dict:
         """Get latest market data."""
         ...
 
-    def get_latest_trade(self, symbols: Union[str, List[str]], **kwargs) -> pd.DataFrame:
+    def get_latest_trade(self, symbol: str, **kwargs) -> dict:
         """Get latest trade data."""
         ...
 
@@ -207,7 +207,6 @@ class StreamingCapable(Protocol):
         self,
         symbol: str,
         data_type: str = "trades",
-        **kwargs,
     ):
         """Subscribe to real-time data updates."""
         ...
@@ -221,8 +220,11 @@ class StreamingCapable(Protocol):
         ...
 
 
+_Selection = TypeVar("_Selection", contravariant=True)
+
+
 @runtime_checkable
-class FundamentalDataCapable(Protocol):
+class FundamentalDataCapable(Protocol[_Selection]):
     """
     Protocol for data sources that provide fundamental data.
 
@@ -230,7 +232,7 @@ class FundamentalDataCapable(Protocol):
     - get_fundamental_data
     """
 
-    def get_fundamental_data(self, symbols: str, metrics: List[str], **kwargs) -> pd.DataFrame:
+    def get_fundamental_data(self, symbol: str, selection: _Selection, /, **kwargs) -> pd.DataFrame | dict:
         """Get fundamental data for specified symbols and metrics."""
         ...
 
@@ -249,7 +251,7 @@ class MacroDataCapable(Protocol):
         indicators: Union[str, List[str]],
         start: Union[str, datetime],
         end: Union[str, datetime],
-    ) -> pd.DataFrame:
+    ) -> dict:
         """Get macroeconomic data for specified indicators and time
         range."""
         ...
@@ -269,27 +271,25 @@ class AnalystDataCapable(Protocol):
     - get_historical_rating
     """
 
-    def get_historical_grades(self, symbol: str, **kwargs: Any) -> pd.DataFrame:
+    def get_historical_grades(self, symbol: str) -> pd.DataFrame:
         """
         Get historical analyst grades/recommendations for a symbol.
 
         Args:
             symbol: Stock symbol to fetch grades for
-            **kwargs: Additional provider-specific parameters
 
         Returns:
             pd.DataFrame: Historical analyst grades data
         """
         ...
 
-    def get_historical_rating(self, symbol: str, limit: int = 100, **kwargs: Any) -> pd.DataFrame:
+    def get_historical_rating(self, symbol: str, limit: int = 100) -> pd.DataFrame:
         """
         Get historical analyst ratings for a symbol.
 
         Args:
             symbol: Stock symbol to fetch ratings for
             limit: Number of records to return (default: 100)
-            **kwargs: Additional provider-specific parameters
 
         Returns:
             pd.DataFrame: Historical analyst ratings data
@@ -311,26 +311,24 @@ class SectorDataCapable(Protocol):
     - get_historical_industry_performance
     """
 
-    def get_historical_sector_performance(self, sector: str, **kwargs: Any) -> pd.DataFrame:
+    def get_historical_sector_performance(self, sector: str) -> pd.DataFrame:
         """
         Get historical performance data for a specific market sector.
 
         Args:
             sector: Market sector name (e.g., "Energy", "Technology", "Healthcare")
-            **kwargs: Additional provider-specific parameters
 
         Returns:
             pd.DataFrame: Historical sector performance data
         """
         ...
 
-    def get_historical_industry_performance(self, industry: str, **kwargs: Any) -> pd.DataFrame:
+    def get_historical_industry_performance(self, industry: str) -> pd.DataFrame:
         """
         Get historical performance data for a specific industry.
 
         Args:
             industry: Industry name (e.g., "Biotechnology", "Software", "Banks")
-            **kwargs: Additional provider-specific parameters
 
         Returns:
             pd.DataFrame: Historical industry performance data
@@ -350,14 +348,13 @@ class CompanyProfileCapable(Protocol):
     - get_company_profile
     """
 
-    def get_company_profile(self, symbol: Union[str, List[str]], **kwargs: Any) -> pd.DataFrame:
+    def get_company_profile(self, symbol: Union[str, List[str]]) -> pd.DataFrame:
         """
         Get company profile information including sector, industry, and
         key metrics.
 
         Args:
             symbol: Stock ticker symbol or list of symbols
-            **kwargs: Additional provider-specific parameters
 
         Returns:
             pd.DataFrame: Company profile data with metadata

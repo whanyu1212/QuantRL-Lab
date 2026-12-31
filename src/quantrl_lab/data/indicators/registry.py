@@ -19,7 +19,7 @@ class IndicatorMetadata:
     """
 
     name: str
-    func: Callable
+    func: Callable[..., pd.DataFrame]
     required_columns: Set[str] = field(default_factory=set)
     output_columns: List[str] = field(default_factory=list)
     dependencies: List[str] = field(default_factory=list)
@@ -94,8 +94,8 @@ class IndicatorRegistry:
             ...     return df
         """
 
-        def decorator(func: Callable):
-            indicator_name = name or func.__name__
+        def decorator(func: Callable[..., pd.DataFrame]):
+            indicator_name = name or getattr(func, "__name__", type(func).__name__)
 
             metadata = IndicatorMetadata(
                 name=indicator_name,
@@ -112,7 +112,7 @@ class IndicatorRegistry:
         return decorator
 
     @classmethod
-    def get(cls, name: str) -> Callable:
+    def get(cls, name: str) -> Callable[..., pd.DataFrame]:
         """
         Get the indicator function by name.
 

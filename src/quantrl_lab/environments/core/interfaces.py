@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Protocol, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Protocol, Tuple
 
 import gymnasium as gym
 import numpy as np
+
+if TYPE_CHECKING:
+    from quantrl_lab.environments.stock.components.portfolio import StockPortfolio
 
 # ==========================================
 # Environment Protocol
@@ -19,11 +22,17 @@ class TradingEnvProtocol(Protocol):
     current_step: int
     price_column_index: int
     window_size: int
+    num_features: int
+    original_columns: list[str] | None
+    portfolio: StockPortfolio
+    prev_portfolio_value: float
+    decoded_action_info: Dict[str, Any]
     action_space: gym.Space
     observation_space: gym.Space
 
     # Compulsory methods for trading environments
-    def step(self, action: Any) -> Tuple[np.ndarray, float, bool, bool, Dict]: ...
+    def _get_current_price(self) -> float: ...
+    def step(self, action: np.ndarray) -> Tuple[np.ndarray, float, bool, bool, Dict]: ...
     def reset(self, *, seed: Optional[int] = None, options: Optional[Dict] = None) -> Tuple[np.ndarray, Dict]: ...
     def render(self, mode: str = "human"): ...
     def close(self): ...

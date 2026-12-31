@@ -65,4 +65,4 @@ class TurnoverPenaltyReward(BaseRewardStrategy):
                 # env.portfolio.transaction_cost_pct is available
                 fees_paid += value * env.portfolio.transaction_cost_pct
 
-        return -(fees_paid * self.penalty_factor)
+        return float(-(fees_paid * self.penalty_factor))

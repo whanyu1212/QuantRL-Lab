@@ -4,6 +4,7 @@ import pandas as pd
 from rich.console import Console
 
 from quantrl_lab.data.processing.processor import ProcessingMetadata
+from quantrl_lab.data.utils.date_parsing import normalize_daily_index
 
 console = Console()
 
@@ -21,7 +22,7 @@ class MarketContextStep:
         industry_perf_df (pd.DataFrame): Historical industry performance.
     """
 
-    def __init__(self, sector_perf_df: pd.DataFrame = None, industry_perf_df: pd.DataFrame = None):
+    def __init__(self, sector_perf_df: pd.DataFrame | None = None, industry_perf_df: pd.DataFrame | None = None):
         self.sector_perf_df = sector_perf_df
         self.industry_perf_df = industry_perf_df
 
@@ -58,9 +59,7 @@ class MarketContextStep:
 
         # Normalize index to tz-naive UTC midnight to prevent join errors
         if isinstance(df.index, pd.DatetimeIndex):
-            if df.index.tz is not None:
-                df.index = df.index.tz_convert("UTC").tz_localize(None)
-            df.index = df.index.normalize()
+            df.index = normalize_daily_index(df.index)
 
         # --- Merge Sector Performance ---
         if self.sector_perf_df is not None and not self.sector_perf_df.empty:
@@ -70,9 +69,7 @@ class MarketContextStep:
                 sector_df = sector_df.set_index("date")
 
                 if isinstance(sector_df.index, pd.DatetimeIndex):
-                    if sector_df.index.tz is not None:
-                        sector_df.index = sector_df.index.tz_convert("UTC").tz_localize(None)
-                    sector_df.index = sector_df.index.normalize()
+                    sector_df.index = normalize_daily_index(sector_df.index)
 
                 # Keep numeric columns only for performance metrics
                 numeric_cols = sector_df.select_dtypes(include=["number"]).columns
@@ -92,9 +89,7 @@ class MarketContextStep:
                 ind_df = ind_df.set_index("date")
 
                 if isinstance(ind_df.index, pd.DatetimeIndex):
-                    if ind_df.index.tz is not None:
-                        ind_df.index = ind_df.index.tz_convert("UTC").tz_localize(None)
-                    ind_df.index = ind_df.index.normalize()
+                    ind_df.index = normalize_daily_index(ind_df.index)
 
                 numeric_cols = ind_df.select_dtypes(include=["number"]).columns
                 ind_df = ind_df[numeric_cols]

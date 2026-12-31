@@ -1,5 +1,5 @@
 import traceback
-from typing import Any, Dict, List
+from typing import Any, Dict, List, cast
 
 import numpy as np
 import pandas as pd
@@ -239,7 +239,7 @@ class AlphaRunner:
 
         # Create a temporary runner without verbose output for parallel jobs
         runner = AlphaRunner(verbose=False)
-        results = Parallel(n_jobs=n_jobs)(delayed(runner.run_job)(job) for job in jobs)
+        results = cast(List[AlphaResult], Parallel(n_jobs=n_jobs)(delayed(runner.run_job)(job) for job in jobs))
 
         if self.verbose:
             successful = sum(1 for r in results if r.status == "completed")

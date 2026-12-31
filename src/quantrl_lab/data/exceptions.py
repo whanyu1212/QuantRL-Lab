@@ -83,7 +83,7 @@ class RateLimitError(APIConnectionError):
     information about the retry-after period if available.
     """
 
-    def __init__(self, message: str, retry_after: int = None):
+    def __init__(self, message: str, retry_after: int | None = None):
         """
         Initialize with optional retry-after period.
 

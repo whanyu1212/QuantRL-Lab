@@ -12,6 +12,13 @@ import dateutil.parser
 import pandas as pd
 
 
+def normalize_daily_index(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    """Return timezone-naive UTC days for joining market and analyst data."""
+    if index.tz is not None:
+        index = index.tz_convert("UTC").tz_localize(None)
+    return index.normalize()
+
+
 def normalize_date(
     date: Union[str, datetime, pd.Timestamp],
     default_if_none: Optional[datetime] = None,
@@ -49,7 +56,8 @@ def normalize_date(
     if isinstance(date, str):
         try:
             # Use dateutil for flexible parsing
-            return dateutil.parser.parse(date)
+            parsed: datetime = dateutil.parser.parse(date)
+            return parsed
         except (ValueError, TypeError) as e:
             raise ValueError(f"Invalid date string '{date}': {e}")
 

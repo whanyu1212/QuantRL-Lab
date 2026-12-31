@@ -60,6 +60,14 @@ class TestBacktestEnvironmentBuilder:
         with pytest.raises(ValueError, match="All strategies.*must be provided"):
             builder.with_data(sample_data, sample_data).build()
 
+    def test_built_factory_retains_original_strategies(self, sample_data, mock_strategies):
+        builder = BacktestEnvironmentBuilder().with_data(sample_data, sample_data)
+        config = builder.with_strategies(*mock_strategies).build()
+        builder.with_strategies(MagicMock(), MagicMock(), MagicMock())
+        env = config.train_env_factory()
+        assert (env.action_strategy, env.reward_strategy, env.observation_strategy) == mock_strategies
+        env.close()
+
     def test_build_success(self, sample_data, mock_strategies):
         action, reward, observation = mock_strategies
         builder = BacktestEnvironmentBuilder()

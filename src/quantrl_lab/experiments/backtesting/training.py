@@ -9,7 +9,7 @@ console = Console()
 
 
 def train_model(
-    algo_class: Union[type, str],
+    algo_class: type[BaseAlgorithm],
     env: VecEnv,
     config: Optional[Union[Dict, Any]] = None,
     total_timesteps: int = 10000,
@@ -34,6 +34,8 @@ def train_model(
     Returns:
         Trained model
     """
+    if isinstance(algo_class, str):
+        raise TypeError("Pass an algorithm class, not its name")
     with Progress(
         SpinnerColumn(),
         TextColumn("[bold green]Training model:[/bold green] [cyan]{task.description}[/cyan]"),
@@ -46,7 +48,7 @@ def train_model(
             )
 
         # Build model parameters
-        base_params = {
+        base_params: Dict[str, Any] = {
             "policy": policy,
             "env": env,
             "verbose": 0 if suppress_logs else verbose,  # Force verbose=0 when suppressing logs

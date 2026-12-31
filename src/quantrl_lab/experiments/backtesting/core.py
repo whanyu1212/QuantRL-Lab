@@ -2,6 +2,8 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Type
 
+from stable_baselines3.common.base_class import BaseAlgorithm
+
 from .config.environment_config import BacktestEnvironmentConfig
 
 
@@ -14,7 +16,7 @@ class ExperimentJob:
     experiment.
     """
 
-    algorithm_class: Type
+    algorithm_class: Type[BaseAlgorithm]
     env_config: BacktestEnvironmentConfig
 
     # Explicit algorithm configuration (e.g. {'learning_rate': 0.001})
@@ -65,7 +67,7 @@ class JobGenerator:
 
     @staticmethod
     def generate_grid(
-        algorithms: List[Type],
+        algorithms: List[Type[BaseAlgorithm]],
         env_configs: Dict[str, BacktestEnvironmentConfig],
         algorithm_configs: Optional[List[Dict[str, Any]]] = None,
         **job_kwargs,

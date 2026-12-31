@@ -43,7 +43,7 @@ def evaluate_model(
             console.print(f"[yellow]--- Episode {episode + 1}/{num_episodes} ---[/yellow]")
 
         # Initialize episode tracking
-        episode_results = {
+        episode_results: Dict[str, Any] = {
             "episode": episode + 1,
             "steps": 0,
             "final_value": 0,
@@ -70,6 +70,7 @@ def evaluate_model(
 
                 # Take step
                 obs, reward, terminated, truncated, info = env.step(action)
+                reward = float(reward)
                 episode_reward += reward
                 episode_results["rewards_per_step"].append(reward)
 
@@ -237,7 +238,7 @@ def compare_model_performance(
     Returns:
         Dict[str, Dict[str, float]]: A dictionary mapping model names to their performance metrics.
     """
-    performance_metrics = {}
+    performance_metrics: Dict[str, Dict[str, float]] = {}
 
     for model_name, (rewards, episodes) in evaluation_results.items():
         valid_episodes = [ep for ep in episodes if "error" not in ep]
@@ -255,11 +256,11 @@ def compare_model_performance(
             avg_steps = np.mean([ep["steps"] for ep in valid_episodes])
 
             performance_metrics[model_name] = {
-                "avg_reward": avg_reward,
-                "std_reward": std_reward,
-                "avg_return_pct": avg_return,
-                "std_return_pct": std_return,
-                "avg_steps": avg_steps,
+                "avg_reward": float(avg_reward),
+                "std_reward": float(std_reward),
+                "avg_return_pct": float(avg_return),
+                "std_return_pct": float(std_return),
+                "avg_steps": float(avg_steps),
                 "num_episodes": len(valid_episodes),
             }
 

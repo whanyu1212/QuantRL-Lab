@@ -104,7 +104,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_implements_historical_data_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should implement HistoricalDataCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert isinstance(loader, HistoricalDataCapable)
         assert hasattr(loader, "get_historical_ohlcv_data")
@@ -114,7 +113,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_implements_live_data_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should implement LiveDataCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert isinstance(loader, LiveDataCapable)
         assert hasattr(loader, "get_latest_quote")
@@ -125,7 +123,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_implements_news_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should implement NewsDataCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert isinstance(loader, NewsDataCapable)
         assert hasattr(loader, "get_news_data")
@@ -135,7 +132,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_implements_streaming_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should implement StreamingCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert isinstance(loader, StreamingCapable)
         assert hasattr(loader, "subscribe_to_updates")
@@ -147,7 +143,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_implements_connection_managed_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should implement ConnectionManaged."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert isinstance(loader, ConnectionManaged)
         assert hasattr(loader, "connect")
@@ -160,7 +155,6 @@ class TestAlpacaProtocols:
     def test_does_not_implement_fundamental_data_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should NOT implement
         FundamentalDataCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert not isinstance(loader, FundamentalDataCapable)
 
@@ -169,7 +163,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_does_not_implement_macro_data_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should NOT implement MacroDataCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert not isinstance(loader, MacroDataCapable)
 
@@ -178,7 +171,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_does_not_implement_analyst_data_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should NOT implement AnalystDataCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert not isinstance(loader, AnalystDataCapable)
 
@@ -187,7 +179,6 @@ class TestAlpacaProtocols:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_does_not_implement_sector_data_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should NOT implement SectorDataCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert not isinstance(loader, SectorDataCapable)
 
@@ -197,7 +188,6 @@ class TestAlpacaProtocols:
     def test_does_not_implement_company_profile_protocol(self, mock_stream, mock_client):
         """AlpacaDataLoader should NOT implement
         CompanyProfileCapable."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         assert not isinstance(loader, CompanyProfileCapable)
 
@@ -207,7 +197,6 @@ class TestAlpacaProtocols:
     def test_supported_features_accuracy(self, mock_stream, mock_client):
         """supported_features property should reflect actual
         capabilities."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
         features = loader.supported_features
 
@@ -505,7 +494,6 @@ class TestProtocolMethodSignatures:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_live_data_protocol_signature(self, mock_stream, mock_client):
         """LiveDataCapable methods should have expected signatures."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
 
         # Check get_latest_quote
@@ -543,7 +531,6 @@ class TestSupportsFeaturesMethod:
     @patch("quantrl_lab.data.sources.alpaca_loader.StockDataStream")
     def test_alpaca_supports_feature(self, mock_stream, mock_client):
         """Test AlpacaDataLoader supports_feature method."""
-        AlpacaDataLoader._stock_stream_client_instance = None
         loader = AlpacaDataLoader()
 
         assert loader.supports_feature("historical_bars") is True

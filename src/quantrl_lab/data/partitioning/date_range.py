@@ -85,7 +85,7 @@ class DateRangeSplitter:
         df[date_column] = pd.to_datetime(df[date_column]).dt.tz_localize(None)
         df = df.sort_values(by=date_column).reset_index(drop=True)
 
-        split_data = {}
+        split_data: dict[str, pd.DataFrame] = {}
         metadata_ranges = {}
         metadata_shapes = {}
 

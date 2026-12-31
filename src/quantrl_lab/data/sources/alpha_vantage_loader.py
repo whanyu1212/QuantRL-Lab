@@ -31,7 +31,7 @@ from quantrl_lab.data.utils import (
 
 class AlphaVantageDataLoader(
     DataSource,
-    FundamentalDataCapable,
+    FundamentalDataCapable[list[FundamentalMetric | str]],
     HistoricalDataCapable,
     MacroDataCapable,
     NewsDataCapable,
@@ -45,7 +45,7 @@ class AlphaVantageDataLoader(
 
     def __init__(
         self,
-        api_key: str = None,
+        api_key: str | None = None,
         max_retries: int = DEFAULT_MAX_RETRIES,
         delay: int = DEFAULT_RETRY_DELAY,
         rate_limit_delay: float = DEFAULT_RATE_LIMIT_DELAY,
@@ -89,7 +89,7 @@ class AlphaVantageDataLoader(
 
     def get_historical_ohlcv_data(
         self,
-        symbols: str,
+        symbols: str | list[str],
         start: Optional[Union[str, datetime]] = None,
         end: Optional[Union[str, datetime]] = None,
         timeframe: str = "1d",
@@ -99,7 +99,7 @@ class AlphaVantageDataLoader(
         Get historical OHLCV data from Alpha Vantage.
 
         Args:
-            symbols (str): Stock symbol to fetch data for.
+            symbols (str | list[str]): Single stock symbol or a one-element list.
             start (Union[str, datetime], optional): Start date for filtering.
                 If None, no start filtering is applied. Defaults to None.
             end (Union[str, datetime], optional): End date for filtering.
@@ -117,6 +117,10 @@ class AlphaVantageDataLoader(
             outputsize='full' and historical intraday 'month' parameter require a premium API key.
             Rate limit: 25 requests/day, 1 request/second burst limit on the free tier.
         """
+        if isinstance(symbols, list):
+            if len(symbols) != 1:
+                raise InvalidParametersError("Alpha Vantage requires exactly one symbol per request")
+            symbols = symbols[0]
         adjusted = kwargs.pop("adjusted", False)
 
         parsed_start_date = None
@@ -152,7 +156,7 @@ class AlphaVantageDataLoader(
                     symbol=symbols,
                     start=parsed_start_date.date(),
                 )
-            else:
+            elif parsed_end_date is not None:
                 logger.info(
                     "Fetching {timeframe} data for {symbol} up to {end}",
                     timeframe=timeframe,
@@ -246,9 +250,9 @@ class AlphaVantageDataLoader(
         df = df.sort_index()
 
         if parsed_start_date is not None:
-            df = df[df.index >= parsed_start_date]
+            df = df.truncate(before=parsed_start_date)
         if parsed_end_date is not None:
-            df = df[df.index <= parsed_end_date]
+            df = df.truncate(after=parsed_end_date)
 
         if df.empty:
             if parsed_start_date or parsed_end_date:
@@ -439,7 +443,7 @@ class AlphaVantageDataLoader(
 
         for item in sentiment_list:
             if item.get("ticker") == ticker_symbol:
-                return item["ticker_sentiment_score"]
+                return float(item["ticker_sentiment_score"])
         return None
 
     def get_macro_data(
@@ -476,7 +480,7 @@ class AlphaVantageDataLoader(
             return self._get_macro_data_with_params(indicator_params, **kwargs)
 
     def _get_macro_data_with_params(
-        self, indicator_params: Dict[Union[str, MacroIndicator], Dict], **global_kwargs
+        self, indicator_params: Dict[str, Dict] | Dict[Union[str, MacroIndicator], Dict], **global_kwargs
     ) -> Dict[str, Any]:
         """
         Fetch macro data for multiple indicators with per-indicator

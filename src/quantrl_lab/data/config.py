@@ -128,7 +128,9 @@ class FundamentalMetric(Enum):
     CASH_FLOW = ("cash_flow", "Cash flow statement data")
     EARNINGS = ("earnings", "Earnings data")
 
-    def __new__(cls, value, description):
+    description: str
+
+    def __new__(cls, value: str, description: str):
         obj = object.__new__(cls)
         obj._value_ = value
         obj.description = description
@@ -150,7 +152,9 @@ class MacroIndicator(Enum):
     UNEMPLOYMENT_RATE = ("unemployment_rate", "Monthly unemployment rate")
     NON_FARM_PAYROLL = ("non_farm_payroll", "Non-farm payroll employment data")
 
-    def __new__(cls, value, description):
+    description: str
+
+    def __new__(cls, value: str, description: str):
         obj = object.__new__(cls)
         obj._value_ = value
         obj.description = description

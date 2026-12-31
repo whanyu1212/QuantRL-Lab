@@ -5,7 +5,7 @@ from rich.console import Console
 
 from quantrl_lab.data.processing.features.sentiment import SentimentFeatureGenerator
 from quantrl_lab.data.processing.processor import ProcessingMetadata
-from quantrl_lab.data.processing.sentiment import SentimentConfig, SentimentProvider
+from quantrl_lab.data.processing.sentiment import HuggingFaceProvider, SentimentConfig, SentimentProvider
 
 console = Console()
 
@@ -29,8 +29,8 @@ class SentimentEnrichmentStep:
     def __init__(
         self,
         news_data: pd.DataFrame,
-        provider: SentimentProvider = None,
-        config: SentimentConfig = None,
+        provider: SentimentProvider | None = None,
+        config: SentimentConfig | None = None,
         fillna_strategy: str = "neutral",
     ):
         """
@@ -43,7 +43,7 @@ class SentimentEnrichmentStep:
             fillna_strategy: Strategy for filling missing scores ("neutral" or "fill_forward")
         """
         self.news_data = news_data
-        self.provider = provider
+        self.provider = provider if provider is not None else HuggingFaceProvider()
         self.config = config or SentimentConfig()
         self.fillna_strategy = fillna_strategy
 

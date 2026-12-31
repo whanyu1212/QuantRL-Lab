@@ -333,7 +333,9 @@ class FMPDataSource(
 
         return df
 
-    def get_historical_sector_performance(self, sector: str, start: str = None, end: str = None) -> pd.DataFrame:
+    def get_historical_sector_performance(
+        self, sector: str, start: str | None = None, end: str | None = None
+    ) -> pd.DataFrame:
         """
         Get historical performance data for a specific market sector.
 
@@ -398,7 +400,9 @@ class FMPDataSource(
 
         return df
 
-    def get_historical_industry_performance(self, industry: str, start: str = None, end: str = None) -> pd.DataFrame:
+    def get_historical_industry_performance(
+        self, industry: str, start: str | None = None, end: str | None = None
+    ) -> pd.DataFrame:
         """
         Get historical performance data for a specific industry.
 

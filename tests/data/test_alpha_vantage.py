@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 import pytest
 
+from quantrl_lab.data.exceptions import InvalidParametersError
 from quantrl_lab.data.sources.alpha_vantage_loader import AlphaVantageDataLoader
 
 DAILY_RESPONSE = {
@@ -68,6 +69,14 @@ class TestAlphaVantageDataLoaderInit:
 
 
 class TestGetHistoricalOHLCVData:
+    def test_requires_exactly_one_symbol(self):
+        loader = AlphaVantageDataLoader(api_key="key", rate_limit_delay=0)
+        with patch.object(loader, "_get_daily_data", return_value=DAILY_RESPONSE) as fetch:
+            loader.get_historical_ohlcv_data(["AAPL"])
+            with pytest.raises(InvalidParametersError, match="exactly one"):
+                loader.get_historical_ohlcv_data(["AAPL", "MSFT"])
+            fetch.assert_called_once_with("AAPL", outputsize="compact")
+
     @patch("quantrl_lab.data.sources.alpha_vantage_loader.requests.get")
     def test_daily_data_returns_dataframe(self, mock_get):
         mock_get.return_value = _mock_response(DAILY_RESPONSE)

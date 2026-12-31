@@ -48,4 +48,4 @@ class LimitExecutionReward(BaseRewardStrategy):
                 if improvement_pct > 0:
                     bonus += improvement_pct * self.improvement_multiplier
 
-        return bonus
+        return float(bonus)

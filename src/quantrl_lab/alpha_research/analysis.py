@@ -26,9 +26,9 @@ class RobustnessTester:
     def parameter_sensitivity(
         self,
         base_job: AlphaJob,
-        param_grid: Dict[str, List[Any]] = None,
-        indicator_param_grid: Dict[str, List[Any]] = None,
-        strategy_param_grid: Dict[str, List[Any]] = None,
+        param_grid: Dict[str, List[Any]] | None = None,
+        indicator_param_grid: Dict[str, List[Any]] | None = None,
+        strategy_param_grid: Dict[str, List[Any]] | None = None,
         n_jobs: int = -1,
     ) -> pd.DataFrame:
         """

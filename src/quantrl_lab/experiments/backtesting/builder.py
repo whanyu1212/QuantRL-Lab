@@ -166,7 +166,10 @@ class BacktestEnvironmentBuilder:
         if self._train_data is None or self._test_data is None:
             raise ValueError("Training and testing data must be provided.")
 
-        if not all([self._action_strategy, self._reward_strategy, self._observation_strategy]):
+        action = self._action_strategy
+        reward = self._reward_strategy
+        observation = self._observation_strategy
+        if action is None or reward is None or observation is None:
             raise ValueError("All strategies (action, reward, observation) must be provided.")
 
         env_config_obj, parameters = self._build_stock_config()
@@ -187,9 +190,9 @@ class BacktestEnvironmentBuilder:
                         lambda d=sym_data: SingleStockTradingEnv(
                             data=d,
                             config=env_config_obj,
-                            action_strategy=self._action_strategy,
-                            reward_strategy=self._reward_strategy,
-                            observation_strategy=self._observation_strategy,
+                            action_strategy=action,
+                            reward_strategy=reward,
+                            observation_strategy=observation,
                         )
                     )
                 return factories
@@ -198,9 +201,9 @@ class BacktestEnvironmentBuilder:
                 return lambda: SingleStockTradingEnv(
                     data=data,
                     config=env_config_obj,
-                    action_strategy=self._action_strategy,
-                    reward_strategy=self._reward_strategy,
-                    observation_strategy=self._observation_strategy,
+                    action_strategy=action,
+                    reward_strategy=reward,
+                    observation_strategy=observation,
                 )
 
         return BacktestEnvironmentConfig(
@@ -209,9 +212,9 @@ class BacktestEnvironmentBuilder:
             eval_env_factory=create_env(eval_processed) if eval_processed is not None else None,
             parameters={
                 **parameters,
-                "action_strategy": self._action_strategy.__class__.__name__,
-                "reward_strategy": self._reward_strategy.__class__.__name__,
-                "observation_strategy": self._observation_strategy.__class__.__name__,
+                "action_strategy": action.__class__.__name__,
+                "reward_strategy": reward.__class__.__name__,
+                "observation_strategy": observation.__class__.__name__,
                 "alpha_signals_count": len(self._alpha_results) if self._alpha_results else 0,
             },
             description=f"Auto-configured Stock Env with {len(self._alpha_results) if self._alpha_results else 0} alphas",  # noqa: E501
