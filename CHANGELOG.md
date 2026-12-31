@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed multi-symbol indicators and numeric conversion for pandas 3. Stock labels survive feature generation, text prices and volumes convert to numbers, and `errors="ignore"` still preserves unparseable columns.
 - Alpha research HTML reports now load the matching Plotly.js version to plot returns, drawdowns, and rolling Sharpe ratios correctly.
 - Backtest factories now apply transaction costs, slippage, and order expiration to every data split. The default backtest slippage is now the documented 0.05% instead of the previously applied 0.1%. Rerun affected backtests before comparing results.
 

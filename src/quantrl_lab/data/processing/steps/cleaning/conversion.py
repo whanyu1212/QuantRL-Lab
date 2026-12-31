@@ -8,12 +8,53 @@ from quantrl_lab.data.config import config
 from quantrl_lab.data.processing.processor import ProcessingMetadata
 
 
+def _should_convert(column: str, values: pd.Series) -> bool:
+    """Exclude identifiers and dates when inferring numeric columns."""
+    name = column.lower()
+    if name == "symbol" or name in (col.lower() for col in config.DATE_COLUMNS):
+        return False
+    # A four-digit volume can otherwise be parsed as a year.
+    if name in config.OHLCV_COLUMNS_LOWER:
+        return True
+
+    sample = values.dropna()
+    if sample.empty:
+        return False
+    try:
+        pd.to_datetime(sample.iloc[0])
+    except (ValueError, TypeError):
+        return True
+    return False
+
+
+def convert_numeric_columns(df: pd.DataFrame, columns: Optional[List[str]]) -> pd.DataFrame:
+    """Convert object and string columns in place for both processing APIs.
+
+    Args:
+        df: Data to update.
+        columns: Explicit columns, or None to infer columns excluding symbols and dates.
+
+    Returns:
+        The input frame with invalid numeric values coerced to missing values.
+    """
+    if columns is not None and not isinstance(columns, list):
+        raise ValueError(f"Invalid type for 'columns': expected list, got {type(columns).__name__}.")
+
+    candidates = df.columns if columns is None else columns
+    for col in candidates:
+        if col not in df.columns or not pd.api.types.is_string_dtype(df[col].dtype):
+            continue
+        if columns is not None or _should_convert(col, df[col]):
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    return df
+
+
 class NumericConversionStep:
     """
     Convert DataFrame columns to numeric types.
 
-    This step converts object columns to numeric, while preserving
-    date columns. Useful for ensuring proper data types before
+    This step converts object and string columns to numeric, while preserving
+    dates and symbols during inference. Useful for ensuring proper data types before
     feeding to ML models.
 
     Example:
@@ -27,7 +68,7 @@ class NumericConversionStep:
 
         Args:
             columns (List[str], optional): Specific columns to convert. If None, converts
-                all object columns excluding date columns. Defaults to None.
+                object and string columns excluding dates and symbols. Defaults to None.
         """
         self.columns = columns
 
@@ -45,32 +86,7 @@ class NumericConversionStep:
         Raises:
             ValueError: If columns is not a list.
         """
-        df = data.copy()
-        columns_to_convert = self.columns
-
-        if columns_to_convert is None:
-            columns_to_convert = []
-            for col in df.columns:
-                if df[col].dtype == "object":
-                    if col in config.DATE_COLUMNS or col.lower() in [c.lower() for c in config.DATE_COLUMNS]:
-                        continue
-
-                    # Sample a value to detect date columns not listed in DATE_COLUMNS
-                    sample_val = df[col].dropna().iloc[0] if not df[col].dropna().empty else None
-                    if sample_val is not None:
-                        try:
-                            pd.to_datetime(sample_val)
-                            continue
-                        except (ValueError, TypeError):
-                            columns_to_convert.append(col)
-        elif not isinstance(columns_to_convert, list):
-            raise ValueError(f"Invalid type for 'columns': expected list, got {type(columns_to_convert).__name__}.")
-
-        for col in columns_to_convert:
-            if col in df.columns and df[col].dtype == "object":
-                df[col] = pd.to_numeric(df[col], errors="coerce")
-
-        return df
+        return convert_numeric_columns(data.copy(), self.columns)
 
     def get_step_name(self) -> str:
         """Return step name."""

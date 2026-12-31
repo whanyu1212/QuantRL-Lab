@@ -1,9 +1,13 @@
 """Tests for TechnicalFeatureGenerator."""
 
+from unittest.mock import patch
+
 import pandas as pd
 import pytest
 
 from quantrl_lab.data.processing.features.technical import TechnicalFeatureGenerator
+from quantrl_lab.data.processing.processor import ProcessingMetadata
+from quantrl_lab.data.processing.steps import CrossSectionalStep
 
 
 class TestTechnicalFeatureGeneratorInit:
@@ -60,6 +64,28 @@ class TestTechnicalFeatureGeneratorGenerate:
         # RSI default window is 14
         assert "SMA_20" in result.columns
         assert "RSI_14" in result.columns
+
+    def test_panel_preserves_symbols_for_cross_sectional_ranking(self, sample_ohlcv_data: pd.DataFrame) -> None:
+        """Keep each moving average tied to its symbol on shared dates."""
+        prices = sample_ohlcv_data.iloc[:2].set_index("Date")
+        panel = pd.concat([prices.assign(Symbol="AAPL"), prices.assign(Symbol="MSFT", Close=[100, 110])])
+        result = TechnicalFeatureGenerator([{"SMA": {"window": 2}}]).generate(panel)
+
+        assert result.index.is_monotonic_increasing
+        pd.testing.assert_frame_equal(result[panel.columns], panel.sort_index())
+        ranked = CrossSectionalStep(columns=["SMA_2"], methods=["rank"]).process(result, ProcessingMetadata())
+        last = ranked.loc[prices.index[-1]].set_index("Symbol")
+        assert last["SMA_2"].to_dict() == {"AAPL": 2.5, "MSFT": 105.0}
+        assert last["SMA_2_cs_rank"].to_dict() == {"AAPL": 0.5, "MSFT": 1.0}
+
+    def test_skip_unused_symbol_categories(self, sample_ohlcv_data: pd.DataFrame) -> None:
+        """Filtering a universe must not run indicators on empty groups for excluded stocks."""
+        symbols = pd.Categorical(["AAPL", "MSFT"], categories=["AAPL", "MSFT", "NVDA"])
+        panel = sample_ohlcv_data.iloc[:2].assign(Symbol=symbols)
+        generator = TechnicalFeatureGenerator(["SMA"])
+        with patch.object(generator.registry, "apply", wraps=generator.registry.apply) as apply:
+            generator.generate(panel)
+        assert [call.args[1]["Symbol"].tolist() for call in apply.call_args_list] == [["AAPL"], ["MSFT"]]
 
     def test_generate_custom_params_dict(self, sample_ohlcv_data):
         """Test generating indicators with custom params (dict

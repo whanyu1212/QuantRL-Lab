@@ -117,14 +117,10 @@ class TechnicalFeatureGenerator:
         # If panel data (multiple symbols), group by Symbol before calculating
         # rolling indicators to prevent data bleeding across assets.
         if "Symbol" in data.columns and len(data["Symbol"].unique()) > 1:
-            # apply() on groupby might alter the index or order depending on pandas version.
-            # We sort the final result to maintain chronological index order.
-            result = data.groupby("Symbol", group_keys=False).apply(
-                lambda df_group: self._generate_single(df_group, **kwargs)
-            )
-            return result.sort_index()
-        else:
-            return self._generate_single(data, **kwargs)
+            # Iterating groups retains Symbol, unlike GroupBy.apply in pandas 3.
+            frames = [self._generate_single(group, **kwargs) for _, group in data.groupby("Symbol", observed=True)]
+            return pd.concat(frames).sort_index(kind="stable")
+        return self._generate_single(data, **kwargs)
 
     def get_metadata(self) -> Dict:
         """

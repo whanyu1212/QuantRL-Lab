@@ -7,7 +7,7 @@ data transformation duplication across different data source
 implementations.
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional
 
 import pandas as pd
 from loguru import logger
@@ -151,7 +151,7 @@ def sort_by_timestamp(
 def convert_columns_to_numeric(
     df: pd.DataFrame,
     columns: Optional[List[str]] = None,
-    errors: str = "coerce",
+    errors: Literal["coerce", "raise", "ignore"] = "coerce",
 ) -> pd.DataFrame:
     """
     Convert specified columns to numeric types.
@@ -159,7 +159,7 @@ def convert_columns_to_numeric(
     Args:
         df: Input DataFrame
         columns: List of column names to convert (None = auto-detect OHLCV columns)
-        errors: How to handle conversion errors ('coerce', 'raise', 'ignore')
+        errors: Coerce invalid values, raise, or leave the entire failing column unchanged ('ignore').
 
     Returns:
         pd.DataFrame: DataFrame with numeric columns converted
@@ -175,7 +175,16 @@ def convert_columns_to_numeric(
         columns = [col for col in standard_ohlcv_cols if col in df_copy.columns]
 
     for col in columns:
-        if col in df_copy.columns:
+        if col not in df_copy.columns:
+            continue
+        if errors == "ignore":
+            # pandas 3 removed errors="ignore". Keep the whole column if parsing fails.
+            try:
+                converted = pd.to_numeric(df_copy[col], errors="raise")
+            except (TypeError, ValueError):
+                continue
+            df_copy[col] = converted
+        else:
             df_copy[col] = pd.to_numeric(df_copy[col], errors=errors)
 
     return df_copy
