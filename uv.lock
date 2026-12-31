@@ -4044,6 +4044,7 @@ dependencies = [
     { name = "aiohttp" },
     { name = "alpaca-py" },
     { name = "gymnasium" },
+    { name = "joblib" },
     { name = "loguru" },
     { name = "matplotlib" },
     { name = "numpy" },
@@ -4051,13 +4052,17 @@ dependencies = [
     { name = "optuna-integration" },
     { name = "pandas" },
     { name = "pydantic" },
+    { name = "python-dateutil" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "requests" },
     { name = "rich" },
     { name = "sb3-contrib" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "seaborn" },
     { name = "stable-baselines3" },
+    { name = "torch" },
     { name = "yfinance" },
 ]
 
@@ -4086,13 +4091,11 @@ full = [
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "ruff" },
-    { name = "torch" },
     { name = "transformers" },
     { name = "ty" },
 ]
 ml = [
     { name = "litellm" },
-    { name = "torch" },
     { name = "transformers" },
 ]
 notebooks = [
@@ -4113,22 +4116,22 @@ viz = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "aioresponses" },
     { name = "mkdocs" },
     { name = "mkdocs-material", extra = ["imaging"] },
     { name = "mkdocstrings", extra = ["python"] },
-    { name = "pytest-asyncio" },
+    { name = "quantrl-lab", extra = ["dev"] },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.14.4,<4.0.0" },
-    { name = "aioresponses", marker = "extra == 'dev'", specifier = ">=0.7.6,<1.0.0" },
+    { name = "aioresponses", marker = "extra == 'dev'", specifier = ">=0.7.8,<1.0.0" },
     { name = "alpaca-py", specifier = ">=0.40.1,<0.46.0" },
     { name = "gymnasium", specifier = ">=1.1.1,<2.0.0" },
     { name = "iprogress", marker = "extra == 'notebooks'", specifier = ">=0.4,<0.5" },
     { name = "ipykernel", marker = "extra == 'notebooks'", specifier = ">=6.29.5,<8.0.0" },
     { name = "ipywidgets", marker = "extra == 'notebooks'", specifier = ">=8.1.7,<9.0.0" },
+    { name = "joblib", specifier = ">=1.3,<2" },
     { name = "litellm", marker = "extra == 'ml'", specifier = ">=1.95.0,<2.0.0" },
     { name = "loguru", specifier = ">=0.7.3,<0.9.0" },
     { name = "matplotlib", specifier = ">=3.10.3,<4.0.0" },
@@ -4145,16 +4148,19 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3,<10.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=1.3.0,<2.0.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.0.0,<8.0.0" },
+    { name = "python-dateutil", specifier = ">=2.8.2,<3" },
     { name = "python-dotenv", specifier = ">=1.2.2,<2.0.0" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "quantrl-lab", extras = ["dev", "notebooks", "ml", "tuning", "storage", "viz"], marker = "extra == 'full'" },
+    { name = "requests", specifier = ">=2.32,<3" },
     { name = "rich", specifier = ">=14.0.0,<15.0.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.17.8,<0.18.0" },
     { name = "sb3-contrib", specifier = ">=2.7.1" },
     { name = "scikit-learn", specifier = ">=1.7.0,<2.0.0" },
+    { name = "scipy", specifier = ">=1.13,<2" },
     { name = "seaborn", specifier = ">=0.13.2,<0.14.0" },
     { name = "stable-baselines3", specifier = ">=2.6.0,<3.0.0" },
-    { name = "torch", marker = "extra == 'ml'", specifier = ">=2.7.1,<3.0.0" },
+    { name = "torch", specifier = ">=2.7.1,<3.0.0" },
     { name = "transformers", marker = "extra == 'ml'", specifier = ">=5.25.0,<6.0.0" },
     { name = "ty", marker = "extra == 'dev'", specifier = ">=1.5.0,<2.0.0" },
     { name = "yfinance", specifier = ">=0.2.61,<1.10.0" },
@@ -4163,11 +4169,10 @@ provides-extras = ["dev", "notebooks", "ml", "tuning", "viz", "storage", "full"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aioresponses", specifier = ">=0.7.8" },
     { name = "mkdocs", specifier = ">=1.6.1" },
     { name = "mkdocs-material", extras = ["imaging"], specifier = ">=9.7.7" },
     { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.8" },
-    { name = "pytest-asyncio", specifier = ">=1.3.0" },
+    { name = "quantrl-lab", extras = ["dev"] },
 ]
 
 [[package]]

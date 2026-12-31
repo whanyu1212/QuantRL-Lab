@@ -10,7 +10,7 @@ Main modules:
 - utils: Shared utilities
 """
 
-__version__ = "0.1.0"
+from importlib.metadata import version
 
 from quantrl_lab import (
     alpha_research,
@@ -20,6 +20,8 @@ from quantrl_lab import (
     experiments,
     utils,
 )
+
+__version__ = version("quantrl-lab")
 
 __all__ = [
     "alpha_research",

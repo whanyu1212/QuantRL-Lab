@@ -33,11 +33,13 @@ pip install quantrl-lab
 uv pip install quantrl-lab
 ```
 
+The core install includes PyTorch for Stable-Baselines3. Language models and sentiment analysis are optional.
+
 Optional extras:
 
 ```bash
 pip install quantrl-lab[notebooks]   # Jupyter support
-pip install quantrl-lab[ml]          # torch, transformers, litellm
+pip install quantrl-lab[ml]          # transformers, litellm
 pip install quantrl-lab[dev]         # pytest, Ruff, ty, etc.
 pip install quantrl-lab[full]        # everything
 ```

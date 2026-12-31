@@ -11,6 +11,14 @@ env:
   UV_PYTHON: "3.11"
 
 jobs:
+  wheel:
+    name: Clean wheel install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: bash scripts/check-wheel.sh
+
   lint:
     name: Run Linting
     runs-on: ubuntu-latest

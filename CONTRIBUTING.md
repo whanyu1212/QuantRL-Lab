@@ -341,13 +341,17 @@ Checklist before submitting a pull request:
 
 (For maintainers)
 
-1. Update version in `pyproject.toml`
-2. Update `CHANGELOG.md`
-3. Run `./release.sh patch|minor|major`
-4. Create GitHub Release
-5. CD workflow automatically publishes to PyPI
+1. Start from a clean branch based on `main`. Run `./release.sh patch` (or `minor` / `major`) once.
+   It runs offline tests and lint, bumps `pyproject.toml` and `uv.lock` with uv, then checks a clean wheel install.
+   It does not commit, push, tag, or publish. If the wheel check fails after the bump, fix the problem and rerun
+   `bash scripts/check-wheel.sh` rather than bumping a second time.
+2. Update `CHANGELOG.md` and submit the changes for review. The project version in `pyproject.toml` supplies
+   both distribution metadata and `quantrl_lab.__version__`. Run `uv sync --locked` to refresh an editable install.
+3. After merge, publish a GitHub Release with a `vX.Y.Z` tag at the reviewed commit. The release workflow checks
+   that the tag matches the project version before publishing to PyPI. Pushing a tag alone does not publish.
 
-See [docs/PUBLISHING_CHECKLIST.md](docs/PUBLISHING_CHECKLIST.md) for details.
+To check packaging without changing the version, run `bash scripts/check-wheel.sh`. This builds the wheel
+from the source distribution, then tests it in a fresh virtual environment without development or optional extras.
 
 ## Development Workflow
 
