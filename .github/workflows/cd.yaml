@@ -58,6 +58,14 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --extra dev
 
+      - name: Check release tag against package version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(uv version --short)
+          test "$RELEASE_TAG" = "v$version"
+
       - name: Build package
         run: |
           uv build
