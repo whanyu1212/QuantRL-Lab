@@ -328,10 +328,30 @@ Checklist before submitting a pull request:
 To check packaging without changing the version, run `bash scripts/check-wheel.sh`. This builds the wheel
 from the source distribution, then tests it in a fresh virtual environment without development or optional extras.
 
-Publishing still uses API tokens. Before switching to [trusted publishing](https://docs.pypi.org/trusted-publishers/),
-register `whanyu1212/QuantRL-Lab` with workflow `cd.yaml` on TestPyPI and PyPI separately. Use a protected
-release environment for production and restrict its job to published releases. Verify OIDC with TestPyPI before
-removing the corresponding `UV_PUBLISH_TOKEN` settings and retiring the tokens.
+### Trusted publishing
+
+The `cd.yaml` workflow builds and uploads distributions without publishing credentials. A separate job
+uses the same run's artifact and requires approval in the selected GitHub environment. Manual dispatch
+from `main` builds only unless `publish_to_test_pypi` is explicitly set to `true`. Manual runs cannot
+publish to production. Only published GitHub Releases with a matching version tag can reach PyPI.
+
+To migrate to [trusted publishing](https://docs.pypi.org/trusted-publishers/):
+
+1. Register the GitHub publisher for `quantrl-lab` separately on each index. Use owner `whanyu1212`,
+   repository `QuantRL-Lab`, workflow filename `cd.yaml`, and the exact environment below.
+   Use an account-level pending publisher if the project doesn't exist yet.
+
+   | Index | GitHub environment | Allowed ref |
+   | --- | --- | --- |
+   | TestPyPI | `testpypi` | `main` branch |
+   | PyPI | `pypi` | `v*` tags |
+
+2. Verify TestPyPI with an approved manual upload of an unused version. This step uses OIDC only.
+3. After successful testing and production registration, set the GitHub repository variable
+   `PYPI_TRUSTED_PUBLISHING` to `true`. Until then production uses `PYPI_API_TOKEN`.
+   A failed OIDC upload does not retry with a token.
+4. After confirming the first OIDC production release, revoke the old token, delete its GitHub secret,
+   and remove the migration step and variable check from `cd.yaml` together.
 
 ## Development Workflow
 
