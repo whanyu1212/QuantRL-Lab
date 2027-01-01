@@ -15,18 +15,18 @@ jobs:
     name: Clean wheel install
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: bash scripts/check-wheel.sh
 
   lint:
     name: Run Linting
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
 
@@ -39,32 +39,37 @@ jobs:
           uv run --no-sync ruff format --check src tests examples
 
   type-check:
-    name: Type check (advisory)
+    name: Type check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
 
       - name: Install dependencies including optional integrations
         run: uv sync --locked --all-extras
 
-      - name: Report ty diagnostics
-        continue-on-error: true
+      - name: Check library types
         run: uv run --no-sync ty check src --output-format github
 
   test:
-    name: Run Tests
+    name: Tests (Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     runs-on: ubuntu-latest
     needs: lint
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
 
@@ -75,12 +80,13 @@ jobs:
         env:
           HF_HUB_OFFLINE: "1"
         run: |
-          uv run --no-sync pytest tests/ -m "not integration" --cov=src/quantrl_lab --cov-report=xml
+          uv run --no-sync pytest tests/ -m "not integration" --cov=src/quantrl_lab --cov-report=xml --cov-report=term --cov-fail-under=77
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        if: matrix.python == '3.11'
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
-          file: ./coverage.xml
+          files: ./coverage.xml
           fail_ci_if_error: false
 
   rl-compatibility:
@@ -88,10 +94,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
 
@@ -140,3 +146,14 @@ jobs:
       - name: Run StableBaselines3 compatibility test
         run: |
           uv run --no-sync python check_env.py
+
+  quality:
+    name: Quality gates
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [wheel, lint, type-check, test, rl-compatibility]
+    steps:
+      - name: Require every prerequisite to pass
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'all(.[]; . == "success")' <<< "$RESULTS"

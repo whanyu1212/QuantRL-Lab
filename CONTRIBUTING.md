@@ -147,11 +147,10 @@ uv run --locked --extra dev ruff check src tests examples
 uv run --locked --extra dev ruff format --check src tests examples
 
 # Check types in the library
-uv run --locked --extra dev ty check src
+uv run --locked --all-extras ty check src
 ```
 
-The pre-commit hooks run Ruff on staged Python files. CI reports `ty` diagnostics without blocking merges.
-To reproduce the CI type check with optional dependencies installed, run `uv run --locked --all-extras ty check src`.
+The pre-commit hooks run Ruff on staged Python files. CI fails on `ty` errors. The `Quality gates` check requires linting, types, a clean wheel install, the Python 3.11–3.14 test matrix and Stable-Baselines3 compatibility to pass.
 
 ### Docstring Format
 
@@ -211,8 +210,9 @@ tests/                   # Mirror src structure
 # Run all tests
 uv run --extra dev pytest tests/
 
-# Run with coverage
-uv run --extra dev pytest tests/ --cov=src/quantrl_lab --cov-report=html
+# Reproduce the credential-free CI suite with a local coverage report
+HF_HUB_OFFLINE=1 uv run --locked --extra dev --extra ml --extra viz pytest tests/ \
+    -m "not integration" --cov=src/quantrl_lab --cov-report=html --cov-fail-under=77
 
 # Run specific test file
 uv run --extra dev pytest tests/environments/stock/test_env.py
@@ -261,7 +261,7 @@ class TestSingleStockTradingEnv:
 ### Test Coverage
 
 - All new code should have tests
-- Aim for at least 80% code coverage
+- CI requires 77% line coverage; aim for at least 80%. Codecov reports the Python 3.11 result.
 - Critical paths should have 100% coverage
 - Check coverage report: `open htmlcov/index.html`
 
@@ -352,6 +352,11 @@ Checklist before submitting a pull request:
 
 To check packaging without changing the version, run `bash scripts/check-wheel.sh`. This builds the wheel
 from the source distribution, then tests it in a fresh virtual environment without development or optional extras.
+
+Publishing still uses API tokens. Before switching to [trusted publishing](https://docs.pypi.org/trusted-publishers/),
+register `whanyu1212/QuantRL-Lab` with workflow `cd.yaml` on TestPyPI and PyPI separately. Use a protected
+release environment for production and restrict its job to published releases. Verify OIDC with TestPyPI before
+removing the corresponding `UV_PUBLISH_TOKEN` settings and retiring the tokens.
 
 ## Development Workflow
 
