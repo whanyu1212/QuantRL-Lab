@@ -2,9 +2,9 @@ name: QuantRL-Lab CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   workflow_dispatch: # Allows manual triggering
 
 env:
