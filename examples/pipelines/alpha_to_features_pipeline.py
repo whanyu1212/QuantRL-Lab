@@ -74,7 +74,7 @@ def step1_load_data() -> pd.DataFrame:
 
 
 # Candidate indicators to screen (fast subset — runs in seconds)
-CANDIDATES = [
+CANDIDATES: list[dict] = [
     {"name": "RSI", "params": {"window": 14}},
     {"name": "RSI", "params": {"window": 21}},
     {"name": "SMA", "params": {"window": 20}},
@@ -189,10 +189,12 @@ def step4_process_and_split(data: pd.DataFrame, indicator_specs: list[dict], spl
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         splits, metadata = processor.data_processing_pipeline(
-            indicators=indicator_specs,
+            indicators=list(indicator_specs),
             split_config=split_config,
         )
 
+    if not isinstance(splits, dict):
+        raise ValueError("Expected train, validation and test splits")
     console.print(f"  Split config: {split_config}")
     return splits, metadata
 
@@ -221,7 +223,7 @@ def step5_inspect_metadata(metadata: dict) -> None:
 # ── Step 6 — Split Summary ───────────────────────────────────────────────────
 
 
-def step6_split_summary(splits: dict) -> None:
+def step6_split_summary(splits: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     """Print shape, date range, and feature columns for each split."""
     console.rule("[bold cyan]Step 6 · Per-split summary[/bold cyan]")
 

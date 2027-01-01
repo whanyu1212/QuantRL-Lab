@@ -58,7 +58,7 @@ UNIVERSE: dict[str, pd.DataFrame] = {
 }
 
 # Restrict candidates to a fast subset so the example runs quickly
-FAST_CANDIDATES = [
+FAST_CANDIDATES: list[dict] = [
     {"name": "RSI", "params": {"window": 14}},
     {"name": "SMA", "params": {"window": 20}},
     {"name": "EMA", "params": {"window": 20}},
@@ -70,7 +70,7 @@ FAST_CANDIDATES = [
 # ── 1. suggest_for_universe() ──────────────────────────────────────────────
 
 
-def demo_suggest_for_universe() -> None:
+def demo_suggest_for_universe() -> list[dict]:
     console.rule("[bold cyan]1. AlphaSelector.suggest_for_universe()[/bold cyan]")
 
     console.print(f"Universe: {list(UNIVERSE.keys())}  |  Candidates tested per symbol: {len(FAST_CANDIDATES)}\n")
@@ -102,7 +102,7 @@ def demo_suggest_for_universe() -> None:
 # ── 2. results_to_pipeline_config() direct usage ──────────────────────────
 
 
-def demo_results_to_pipeline_config() -> None:
+def demo_results_to_pipeline_config() -> list[dict]:
     console.rule("[bold cyan]2. converters.results_to_pipeline_config()[/bold cyan]")
 
     # Build a small batch of jobs with multiple windows per indicator
