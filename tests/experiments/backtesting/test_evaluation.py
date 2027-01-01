@@ -41,6 +41,22 @@ def _make_mock_env(n_steps=3):
 
 
 class TestEvaluateModel:
+    @pytest.mark.parametrize(
+        "reset_info", [{"initial_balance": 10000}, {"initial_balance": 5000, "portfolio_value": 10000}]
+    )
+    def test_returns_use_actual_starting_value(self, reset_info: dict[str, int]) -> None:
+        from quantrl_lab.experiments.backtesting.metrics import MetricsCalculator
+
+        model = MagicMock()
+        model.predict.return_value = ([0], None)
+        env = _make_mock_env(n_steps=1)
+        env.reset.return_value = ([0.0] * 5, reset_info)
+        env.step.side_effect = None
+        env.step.return_value = ([0.0] * 5, 0.0, True, False, {"portfolio_value": 10100.0})
+        _, episodes = evaluate_model(model, env, num_episodes=1, verbose=False)
+        assert episodes[0]["initial_value"] == 10000
+        assert MetricsCalculator().calculate(episodes)["avg_return_pct"] == pytest.approx(1.0)
+
     def test_returns_rewards_and_results(self):
         model = MagicMock()
         model.__class__.__name__ = "MockPPO"

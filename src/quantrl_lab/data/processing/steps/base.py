@@ -10,7 +10,7 @@ from typing import Protocol, runtime_checkable
 
 import pandas as pd
 
-from quantrl_lab.data.processing.processor import ProcessingMetadata
+from quantrl_lab.data.processing.metadata import ProcessingMetadata
 
 
 @runtime_checkable

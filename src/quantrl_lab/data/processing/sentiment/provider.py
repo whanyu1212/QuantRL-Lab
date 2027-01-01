@@ -3,14 +3,12 @@
 from typing import TYPE_CHECKING, Optional, Protocol, runtime_checkable
 
 import pandas as pd
-from rich.console import Console
+from loguru import logger
 
 from .config import HuggingFaceConfig, SentimentConfig
 
 if TYPE_CHECKING:
     from transformers import Pipeline
-
-console = Console()
 
 
 @runtime_checkable
@@ -80,20 +78,34 @@ class HuggingFaceProvider:
                 ) from e
 
             try:
-                # Use GPU if available and device is set to 0
-                device = 0 if torch.cuda.is_available() and self.hf_config.device == 0 else -1
+                # Prefer hardware acceleration for higher inference throughput:
+                # 1) CUDA on NVIDIA GPUs, 2) MPS on Apple Silicon, 3) CPU fallback.
+                # This specifically speeds up macOS arm64 by using MPS instead of CPU.
+                device: int | str = -1
+                backend = "cpu"
+
+                if self.hf_config.device == 0:
+                    if torch.cuda.is_available():
+                        device = 0
+                        backend = "cuda"
+                    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+                        device = "mps"
+                        backend = "mps"
 
                 self._pipeline = pipeline(
                     "text-classification",
                     model=self.hf_config.model_name,
                     tokenizer=self.hf_config.model_name,
                     device=device,
+                    dtype=torch.float16 if backend != "cpu" else "auto",
                     truncation=self.hf_config.truncation,
                     top_k=self.hf_config.top_k,
                     max_length=self.hf_config.max_length,
                 )
-                console.print(
-                    f"[green]✓ Sentiment analysis pipeline initialized with model: {self.hf_config.model_name}[/green]"
+                logger.info(
+                    "Sentiment analysis pipeline initialized with model {model} (backend={backend})",
+                    model=self.hf_config.model_name,
+                    backend=backend,
                 )
             except Exception as e:
                 raise RuntimeError(f"Failed to load sentiment model: {e}")
@@ -139,13 +151,13 @@ class HuggingFaceProvider:
 
         # === Process sentiment scores ===
         if config.sentiment_score_column in text_data.columns:
-            console.print("[green]✓ Using pre-existing sentiment scores.[/green]")
+            logger.info("Using pre-existing sentiment scores.")
             # Ensure the sentiment score column is numeric
             text_data[config.sentiment_score_column] = pd.to_numeric(
                 text_data[config.sentiment_score_column], errors="coerce"
             )
         else:
-            console.print("[cyan]Calculating sentiment scores using HuggingFace model...[/cyan]")
+            logger.info("Calculating sentiment scores using HuggingFace model.")
             # === Initialize pipeline ===
             sentiment_pipeline = self._get_pipeline()
 
@@ -155,7 +167,6 @@ class HuggingFaceProvider:
             if not texts_to_analyze:
                 raise ValueError("No valid text data found for sentiment analysis")
 
-            # === Run sentiment analysis ===
             sentiments = sentiment_pipeline(
                 texts_to_analyze,
                 batch_size=self.hf_config.batch_size,

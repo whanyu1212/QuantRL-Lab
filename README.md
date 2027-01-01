@@ -27,10 +27,12 @@ A Python testbed for Reinforcement Learning in finance. Emphasizes modularity vi
 
 Requires Python 3.11.5 or higher.
 
+For the workflows below, use the current checkout. The data packaging fix and alpha selection API are not in the 0.2.0 release.
+
 ```bash
-pip install quantrl-lab
-# or (recommended)
-uv pip install quantrl-lab
+git clone https://github.com/whanyu1212/QuantRL-Lab.git
+cd QuantRL-Lab
+uv sync --locked --no-dev
 ```
 
 The core install includes PyTorch for Stable-Baselines3. Language models and sentiment analysis are optional.
@@ -38,10 +40,10 @@ The core install includes PyTorch for Stable-Baselines3. Language models and sen
 Optional extras:
 
 ```bash
-pip install quantrl-lab[notebooks]   # Jupyter support
-pip install quantrl-lab[ml]          # transformers, litellm
-pip install quantrl-lab[dev]         # pytest, Ruff, ty, etc.
-pip install quantrl-lab[full]        # everything
+uv sync --locked --extra notebooks   # Jupyter kernel
+uv sync --locked --extra ml          # Transformers and LiteLLM
+uv sync --locked --extra viz         # interactive Plotly reports
+uv sync --locked --all-extras        # all integrations and development tools
 ```
 
 **Contributors**: see [CONTRIBUTING.md](CONTRIBUTING.md) for the uv-based development setup.
@@ -80,69 +82,36 @@ flowchart TB
     E --> H
     F --> H
     G --> H
-    H[Train RL Agent: PPO / SAC / A2C] --> I[Evaluate vs Benchmarks]
+    H[Train RL Agent: PPO / SAC / A2C] --> I[Evaluate on a held-out period]
     I --> J[Analyse Results]
     J --> K{Iterate?}
     K -->|Yes| B
     K -->|No| L[End]
 ```
 
-### Example
+### Start without an API key
 
-```python
-from stable_baselines3 import PPO, SAC
-from quantrl_lab.environments.stock.strategies.actions.standard import StandardActionStrategy
-from quantrl_lab.environments.stock.strategies.observations.feature_aware import FeatureAwareObservationStrategy
-from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
-from quantrl_lab.experiments.backtesting.builder import BacktestEnvironmentBuilder
-from quantrl_lab.experiments.backtesting.core import ExperimentJob, JobGenerator
-from quantrl_lab.experiments.backtesting.runner import BacktestRunner
+Run these from the repository root. Both examples generate prices locally and need no network access after installation.
 
-# Instantiate pluggable strategies
-action_strategy = StandardActionStrategy()
-reward_strategy = PortfolioValueChangeReward()
-observation_strategy = FeatureAwareObservationStrategy()
-
-# Build environment config (train_df / test_df are pre-processed DataFrames)
-env_config = (
-    BacktestEnvironmentBuilder()
-    .with_data(train_data=train_df, test_data=test_df)
-    .with_strategies(
-        action=action_strategy,
-        reward=reward_strategy,
-        observation=observation_strategy,
-    )
-    .with_env_params(initial_balance=100_000, window_size=20)
-    .build()
-)
-
-runner = BacktestRunner(verbose=True)
-
-# Single run
-job = ExperimentJob(algorithm_class=PPO, env_config=env_config, total_timesteps=50_000)
-result = runner.run_job(job)
-BacktestRunner.inspect_result(result)
-
-# Grid sweep across algorithms
-jobs = JobGenerator.generate_grid(
-    algorithms=[PPO, SAC],
-    env_configs={'base': env_config},
-    total_timesteps=50_000,
-)
-results = runner.run_batch(jobs)
-BacktestRunner.inspect_batch(results)
+```bash
+uv run --no-sync python examples/pipelines/alpha_to_features_pipeline.py
+uv run --no-sync python examples/alpha_research/multi_symbol_selection.py
 ```
+
+The first example ranks indicators on the training period, then builds train, validation and test frames. The second compares selections across symbols. To train a small PPO agent, follow the [offline backtest](docs/examples/basic-backtest.md).
+
+For historical prices without credentials, try [Yahoo Finance](docs/getting-started/quickstart.md). It requires network access and may rate-limit requests. Alpaca, Alpha Vantage and Financial Modeling Prep are optional; access to specific feeds or endpoints may require a paid plan. See the [provider guide](docs/DATA_SOURCES.md) before configuring keys.
 
 ---
 
 ## Roadmap
 
-- **Data sources**: crypto and OANDA forex support
-- **Environments**: multi-stock environment (in progress)
-- **Observable space**: macroeconomic indicators integration
-- **Hyperparameter tuning**: expand Optuna search spaces and pruning strategies
-- **Live trading**: extended order types and position management for the Alpaca deployment client
-- **Paper trading**: end-to-end deployment boilerplate for running trained agents in paper trading mode
+Available today: per-symbol feature generation, backward-looking analyst joins, train-only indicator selection, shared-policy training across symbols, and Optuna tuning. A shared policy is not a portfolio environment: each symbol still has its own trading simulation.
+
+- Explore a multi-asset environment with one cash balance and portfolio-level risk limits.
+- Extend the built-in Optuna search spaces and pruning strategies.
+- Add a complete paper-trading walkthrough, including order reconciliation.
+- Evaluate crypto and forex data sources.
 
 ---
 

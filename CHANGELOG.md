@@ -7,13 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Typed processing configuration, indicator diagnostics, additional technical indicators, and feature- versus strategy-based alpha selection. See `examples/pipelines/alpha_to_features_pipeline.py` for a training-only selection workflow.
+- CI now checks Python 3.11–3.14, source types, a 77% coverage minimum and an isolated wheel install.
+
 ### Fixed
+
+- Backtest evaluation now uses the reset balance instead of assuming $100,000 when no portfolio value is returned. Rerun results for non-default starting balances.
+
+- Restored the `quantrl_lab.data` package in built wheels. The runtime version now comes from the installed distribution.
+- Kept split remainders and explicit date retention, aligned sparse analyst data to prior releases, and isolated indicator histories for symbols sharing timestamps.
+- Donchian breakout signals now use the previous channel. Rerun comparisons that used the old signal timing.
 
 - Fixed multi-symbol indicators and numeric conversion for pandas 3. Stock labels survive feature generation, text prices and volumes convert to numbers, and `errors="ignore"` still preserves unparseable columns.
 - Alpha research HTML reports now load the matching Plotly.js version to plot returns, drawdowns, and rolling Sharpe ratios correctly.
 - Backtest factories now apply transaction costs, slippage, and order expiration to every data split. The default backtest slippage is now the documented 0.05% instead of the previously applied 0.1%. Rerun affected backtests before comparing results.
 
 ### Changed
+
+- Use `build_processing_config_from_alpha_selection` from `quantrl_lab.alpha_research` instead of passing `alpha_selection_config` directly to `DataProcessor`. The selector defaults to feature mode; request strategy mode for backtest metrics.
+- Optional enrichment may contain missing values before the first observation. Define a fill policy before passing those columns to an agent.
+- `release.sh` prepares a local version change for review; it no longer commits, tags or pushes.
 
 - Raised the minimum Python version to 3.11.5 to support patched dependencies.
 - Replaced Black, isort, Flake8, and docformatter with Ruff for linting, import sorting, and formatting.
