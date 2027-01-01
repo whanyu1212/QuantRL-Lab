@@ -73,7 +73,7 @@ class TestDataProcessorSplitting:
 
         # Check sizes
         assert len(result["train"]) == 255  # 70% of 365
-        assert len(result["test"]) == 109  # 30% of 365
+        assert len(result["test"]) == 110  # Remainder is kept in the last split
 
         # Check metadata
         assert metadata["date_ranges"]["train"]["start"] == "2020-01-01"
@@ -119,7 +119,7 @@ class TestDataProcessorSplitting:
 
         # Verify total equals original (after dropna)
         total_len = sum(len(df) for df in result.values())
-        assert total_len <= len(sample_ohlcv_data)  # May be less due to dropna
+        assert total_len == len(sample_ohlcv_data)
 
     def test_no_split_returns_single_dataframe(self, sample_ohlcv_data):
         """Test that not providing split_config returns single
@@ -191,6 +191,64 @@ class TestDataProcessorSplitting:
         assert train_last < val_first
         assert val_last < test_first
 
+    def test_panel_split_preserves_symbol_by_default(self):
+        """Multi-symbol split outputs should retain Symbol by
+        default."""
+        dates = pd.date_range("2020-01-01", periods=6, freq="D")
+        df = pd.DataFrame(
+            {
+                "Date": list(dates) * 2,
+                "Open": list(range(6)) + list(range(10, 16)),
+                "High": list(range(100, 106)) + list(range(110, 116)),
+                "Low": list(range(50, 56)) + list(range(60, 66)),
+                "Close": list(range(70, 76)) + list(range(80, 86)),
+                "Volume": [1000] * 12,
+                "Symbol": ["AAPL"] * 6 + ["MSFT"] * 6,
+            }
+        )
+
+        processor = DataProcessor(df)
+        result, _ = processor.data_processing_pipeline(
+            split_config={
+                "train": ("2020-01-01", "2020-01-03"),
+                "test": ("2020-01-04", "2020-01-06"),
+            }
+        )
+
+        assert "Symbol" in result["train"].columns
+        assert "Symbol" in result["test"].columns
+        assert "Date" not in result["train"].columns
+        assert set(result["train"]["Symbol"]) == {"AAPL", "MSFT"}
+
+    def test_panel_split_honors_explicit_symbol_drop(self):
+        """Explicit cleanup requests should still be honored after
+        split."""
+        dates = pd.date_range("2020-01-01", periods=6, freq="D")
+        df = pd.DataFrame(
+            {
+                "Date": list(dates) * 2,
+                "Open": list(range(6)) + list(range(10, 16)),
+                "High": list(range(100, 106)) + list(range(110, 116)),
+                "Low": list(range(50, 56)) + list(range(60, 66)),
+                "Close": list(range(70, 76)) + list(range(80, 86)),
+                "Volume": [1000] * 12,
+                "Symbol": ["AAPL"] * 6 + ["MSFT"] * 6,
+            }
+        )
+
+        processor = DataProcessor(df)
+        result, _ = processor.data_processing_pipeline(
+            split_config={
+                "train": ("2020-01-01", "2020-01-03"),
+                "test": ("2020-01-04", "2020-01-06"),
+            },
+            cleanup_config={"columns_to_drop": ["Date", "Symbol"]},
+        )
+
+        assert "Symbol" not in result["train"].columns
+        assert "Symbol" not in result["test"].columns
+        assert "Date" not in result["train"].columns
+
 
 class TestDataProcessorDirectSplitterUsage:
     """Test using splitters directly (new API)."""
@@ -249,10 +307,9 @@ class TestDataProcessorDirectSplitterUsage:
 class TestDataProcessorCleanup:
     """Test data cleanup and dropna logic."""
 
-    def test_dropna_removes_any_nan(self):
-        """Test that rows with ANY NaN values (like indicator warm-up)
-        are dropped."""
-        # Create data where a feature has NaNs at the start
+    def test_indicator_warmup_rows_are_dropped(self):
+        """Test that generated technical indicators still trim warm-up
+        rows."""
         dates = pd.date_range("2020-01-01", periods=10, freq="D")
         df = pd.DataFrame(
             {
@@ -262,17 +319,151 @@ class TestDataProcessorCleanup:
                 "Low": [100] * 10,
                 "Close": [100] * 10,
                 "Volume": [100] * 10,
-                # Feature with 3 leading NaNs
-                "SMA_3": [None, None, None] + [100.0] * 7,
             }
         )
 
         processor = DataProcessor(df)
-        # Run pipeline (no new indicators, just cleanup)
-        result, _ = processor.data_processing_pipeline()
+        result, _ = processor.data_processing_pipeline(indicators=[{"SMA": {"window": 3}}])
 
-        # Should drop first 3 rows
-        assert len(result) == 7
-        # Check first row is the 4th original row (index 3, Open=3)
-        # We can't check Date as it's dropped by default cleanup
-        assert result.iloc[0]["Open"] == 3
+        assert len(result) == 8
+        assert result.iloc[0]["Open"] == 2
+
+    def test_optional_sparse_enrichment_does_not_drop_rows(self):
+        """Test sparse optional enrichment no longer deletes valid OHLCV
+        rows."""
+        dates = pd.date_range("2020-01-01", periods=10, freq="D")
+        df = pd.DataFrame(
+            {
+                "Date": dates,
+                "Open": range(10),
+                "High": [100] * 10,
+                "Low": [100] * 10,
+                "Close": [100] * 10,
+                "Volume": [100] * 10,
+            }
+        )
+        analyst_grades = pd.DataFrame(
+            {
+                "date": [pd.Timestamp("2020-01-05")],
+                "analystRatingsStrongBuy": [7.0],
+                "symbol": ["AAPL"],
+            }
+        )
+
+        processor = DataProcessor(df, analyst_grades=analyst_grades)
+        result, metadata = processor.data_processing_pipeline()
+
+        assert len(result) == 10
+        assert "analystRatingsStrongBuy" in result.columns
+        assert result.loc[result["Open"] == 0, "analystRatingsStrongBuy"].isna().all()
+        assert "analystRatingsStrongBuy" in metadata["optional_feature_columns"]
+
+    def test_new_registry_indicators_flow_through_data_processor(self):
+        """Test newly added indicators work through the main processing
+        pipeline."""
+        dates = pd.date_range("2020-01-01", periods=60, freq="D")
+        df = pd.DataFrame(
+            {
+                "Date": dates,
+                "Open": range(60),
+                "High": [x + 5 for x in range(60)],
+                "Low": [x for x in range(60)],
+                "Close": [x + 2 for x in range(60)],
+                "Volume": [1000 + x for x in range(60)],
+                "Symbol": ["AAPL"] * 60,
+            }
+        )
+
+        processor = DataProcessor(df)
+        result, metadata = processor.data_processing_pipeline(
+            indicators=[
+                {"ROC": {"window": 5}},
+                {"CMF": {"window": 10}},
+                {"SUPERTREND": {"window": 10, "multiplier": 3.0}},
+            ]
+        )
+
+        assert "ROC_5" in result.columns
+        assert "CMF_10" in result.columns
+        assert "SUPERTREND_10_3.0" in result.columns
+        assert "SUPERTREND_dir_10_3.0" in result.columns
+        assert metadata["technical_indicators"] == [
+            {"ROC": {"window": 5}},
+            {"CMF": {"window": 10}},
+            {"SUPERTREND": {"window": 10, "multiplier": 3.0}},
+        ]
+
+    def test_indicator_metadata_tracks_requested_applied_and_skipped(self):
+        """Metadata should capture requested, applied, and skipped
+        indicators."""
+        dates = pd.date_range("2020-01-01", periods=20, freq="D")
+        df = pd.DataFrame(
+            {
+                "Date": dates,
+                "Open": range(20),
+                "High": [x + 5 for x in range(20)],
+                "Low": [x for x in range(20)],
+                "Close": [x + 2 for x in range(20)],
+                "Volume": [1000 + x for x in range(20)],
+            }
+        )
+
+        processor = DataProcessor(df)
+        result, metadata = processor.data_processing_pipeline(indicators=["UNKNOWN_INDICATOR", {"SMA": {"window": 3}}])
+
+        assert "SMA_3" in result.columns
+        assert metadata["requested_technical_indicators"] == ["UNKNOWN_INDICATOR", {"SMA": {"window": 3}}]
+        assert metadata["applied_technical_indicators"] == [{"SMA": {"window": 3}}]
+        assert metadata["failed_technical_indicators"] == []
+        assert metadata["skipped_technical_indicators"] == [
+            {
+                "indicator": "UNKNOWN_INDICATOR",
+                "config": "UNKNOWN_INDICATOR",
+                "reason": "not registered in IndicatorRegistry",
+            }
+        ]
+        assert metadata["strict_indicators"] is False
+
+    def test_indicator_metadata_tracks_failures(self):
+        """Metadata should capture failed indicators without hiding
+        later successes."""
+        dates = pd.date_range("2020-01-01", periods=20, freq="D")
+        df = pd.DataFrame(
+            {
+                "Date": dates,
+                "Open": range(20),
+                "High": [x + 5 for x in range(20)],
+                "Low": [x for x in range(20)],
+                "Close": [x + 2 for x in range(20)],
+                "Volume": [1000 + x for x in range(20)],
+            }
+        )
+
+        processor = DataProcessor(df)
+        result, metadata = processor.data_processing_pipeline(indicators=[{"SMA": {"window": "bad"}}, "RSI"])
+
+        assert "RSI_14" in result.columns
+        assert metadata["applied_technical_indicators"] == ["RSI"]
+        assert metadata["skipped_technical_indicators"] == []
+        assert metadata["failed_technical_indicators"][0]["indicator"] == "SMA"
+        assert metadata["failed_technical_indicators"][0]["config"] == {"SMA": {"window": "bad"}}
+        assert "window must be an integer" in metadata["failed_technical_indicators"][0]["error"]
+
+    def test_strict_indicators_fail_fast(self):
+        """Strict mode should reject unknown indicators."""
+        dates = pd.date_range("2020-01-01", periods=20, freq="D")
+        df = pd.DataFrame(
+            {
+                "Date": dates,
+                "Open": range(20),
+                "High": [x + 5 for x in range(20)],
+                "Low": [x for x in range(20)],
+                "Close": [x + 2 for x in range(20)],
+                "Volume": [1000 + x for x in range(20)],
+            }
+        )
+
+        processor = DataProcessor(df)
+
+        with pytest.raises(ValueError, match="UNKNOWN_INDICATOR"):
+            processor.data_processing_pipeline(indicators=["UNKNOWN_INDICATOR"], strict_indicators=True)
