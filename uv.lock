@@ -3130,14 +3130,14 @@ wheels = [
 
 [[package]]
 name = "optuna-integration"
-version = "4.7.0"
+version = "5.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "optuna" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8e/87/819babea96e56aad948f7658d044fbd63ed0ee5c4e2081bc8f78d44d6f04/optuna_integration-4.7.0.tar.gz", hash = "sha256:f4d3bcf7474d6797575fe6921bc943add11f071d26f9c83a8c6569d4a43e794d", size = 86520, upload-time = "2026-01-19T04:57:07.099Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/a0/4a7012f372a51f86d0b8f6ee8eaf489aa26f9530dcb90552b44924d0dccc/optuna_integration-5.1.0.tar.gz", hash = "sha256:e3dd238a429ffe21fa0ada61f68e8985318a5577d9c52f6853699c9020a57491", size = 79762, upload-time = "2026-11-16T05:04:10.53Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1b/2f/18600e9a1e19b52245bfabbd027b9cc4c8cbd599a1f782fa624157ce8101/optuna_integration-4.7.0-py3-none-any.whl", hash = "sha256:26b3d70a4def3efa0cf52b8d227180c21a38c08d44a7edb48f68de6f9e39d4d9", size = 99167, upload-time = "2026-01-19T04:57:05.073Z" },
+    { url = "https://files.pythonhosted.org/packages/64/94/0e49e7ed61a4d3a82150f281a49fc628d048f8f503307c0900c8cc8beec9/optuna_integration-5.1.0-py3-none-any.whl", hash = "sha256:33ecc2863fc3e9132ba7c3e5d86f8bbbd74211181b8abc9d5a8c4a08920c51e0", size = 88339, upload-time = "2026-11-16T05:04:09.27Z" },
 ]
 
 [[package]]
@@ -4142,7 +4142,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.2.6,<3.0.0" },
     { name = "optuna", specifier = ">=4.4.0,<5.0.0" },
     { name = "optuna-dashboard", marker = "extra == 'tuning'", specifier = ">=0.19.0,<0.22.0" },
-    { name = "optuna-integration", specifier = ">=4.4.0,<5.0.0" },
+    { name = "optuna-integration", specifier = ">=4.4.0,<6.0.0" },
     { name = "pandas", specifier = ">=2.2.3,<4.0.0" },
     { name = "plotly", marker = "extra == 'viz'", specifier = ">=5.0.0,<8.0.0" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.2.0,<5.0.0" },
