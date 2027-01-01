@@ -14,11 +14,11 @@
     git clone https://github.com/whanyu1212/QuantRL-Lab.git
     cd QuantRL-Lab
 
-    # Install all dependencies
-    uv sync
+    # Install the locked runtime dependencies
+    uv sync --locked --no-dev
 
     # Install with specific extras
-    uv sync --extra dev --extra notebooks
+    uv sync --locked --extra dev --extra notebooks
 
     # Activate virtual environment
     source .venv/bin/activate
@@ -39,34 +39,17 @@
     pip install -e ".[dev,notebooks]"
     ```
 
-## Environment Setup
+## Optional provider credentials
 
-QuantRL-Lab requires API keys for data sources. Copy the example environment file:
+Skip this section for [synthetic data](../examples/basic-backtest.md), your own historical files, or Yahoo Finance. Only the last of these needs a network connection after setup.
 
-```bash
-cp .env.example .env
-```
+If you use another provider, set its variables in the process environment. Alternatively, copy `.env.example` to `.env` **only if you don't already have one**, edit it locally, and call `load_dotenv()` from `dotenv` before constructing loaders. Never commit the file or paste its contents into a report.
 
-Edit `.env` and add your API keys:
-
-```bash
-# Alpaca Trading API (for data & live trading)
-ALPACA_API_KEY=your_key_here
-ALPACA_SECRET_KEY=your_secret_here
-ALPACA_BASE_URL=https://paper-api.alpaca.markets  # Paper trading
-
-# Alpha Vantage (for alternative data)
-ALPHA_VANTAGE_API_KEY=your_key_here
-```
-
-### Getting API Keys
-
-- **Alpaca**: [Sign up for free](https://alpaca.markets/) (paper trading account)
-- **Alpha Vantage**: [Get free API key](https://www.alphavantage.co/support/#api-key)
-
-!!! info "YFinance requires no API key"
-    The `YFinanceDataLoader` works out of the box with no configuration.
-    It's the easiest way to get started.
+| Provider | Variables | Access |
+| --- | --- | --- |
+| Alpaca | `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` | Account required. Market data coverage depends on the feed and plan. |
+| Alpha Vantage | `ALPHA_VANTAGE_API_KEY` | Limited daily data with a free key; intraday and full history can require premium access. |
+| Financial Modeling Prep | `FMP_API_KEY` | Endpoint and historical coverage depend on your plan. |
 
 ## Verify Installation
 
@@ -74,13 +57,13 @@ ALPHA_VANTAGE_API_KEY=your_key_here
 # Check imports
 python -c "from quantrl_lab import environments, data, experiments; print('Installation successful')"
 
-# Run tests
-pytest
+# From a checkout with dev dependencies installed, exclude live API calls
+uv run --locked --extra dev pytest -m "not integration"
 ```
 
 ## Jupyter Setup (Optional)
 
-For running notebooks:
+Install the `notebooks` extra first. To launch a notebook server, install Jupyter Notebook separately or use an editor that supports Jupyter kernels.
 
 ```bash
 # Install Jupyter kernel
@@ -101,20 +84,13 @@ jupyter notebook
     ```
 
 ??? warning "API Key Errors"
-    Verify `.env` file exists and contains valid keys:
-    ```bash
-    cat .env | grep ALPACA_API_KEY
-    ```
+    Check the variable names and whether the endpoint is available on your plan. Confirm that `.env` is loaded before constructing a client. Do not print secret values.
 
 ??? warning "Dependency Conflicts"
-    Reinstall with clean environment:
-    ```bash
-    rm -rf .venv
-    uv sync --extra dev
-    ```
+    From the checkout, run `uv sync --locked` to restore the locked environment. Include any extras you use in the same command.
 
 ## Next Steps
 
 - [Quickstart Guide](quickstart.md) - Train your first agent
 - [Configuration](configuration.md) - Customize environment settings
-- [Examples](../examples/basic-backtest.md) - Explore notebooks
+- [Examples](../examples/basic-backtest.md) - Run a PPO backtest

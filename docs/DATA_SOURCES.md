@@ -1,6 +1,8 @@
 # Data Sources Guide
 
-QuantRL-Lab supports four financial data providers through a unified protocol-based interface. All sources return normalized pandas DataFrames with consistent column names (`symbol`, `timestamp`, `open`, `high`, `low`, `close`, `volume`).
+QuantRL-Lab supports four financial data providers through a unified protocol-based interface. For a first run, use the [offline backtest](examples/basic-backtest.md) or [Yahoo Finance](#yahoo-finance). Neither requires a key. The other providers need credentials and some feeds or endpoints require a paid plan. [Configure only the providers you use](getting-started/installation.md#optional-provider-credentials).
+
+Historical price loaders return pandas DataFrames. Check the time column (`Date` or `Timestamp`) and sort by time before splitting. Live quotes, macro releases and news have provider-specific schemas.
 
 For the protocol architecture that underpins this, see [Architecture — Protocol Pattern](ARCHITECTURE.md#protocol-pattern-for-data-sources).
 
@@ -30,7 +32,7 @@ For the protocol architecture that underpins this, see [Architecture — Protoco
 | Analyst grades/ratings | ❌ | ❌ | ❌ | ✅ |
 | Sector/industry performance | ❌ | ❌ | ❌ | ✅ |
 | Company profile | ❌ | ❌ | ✅ | ✅ |
-| Multi-symbol in one request | ✅ | ✅ | ✅ | ⚠️ First only |
+| Historical prices for multiple symbols | ✅ | ✅ | One symbol per request | One symbol per request |
 | API key required | ✅ | ❌ | ✅ | ✅ |
 
 ---
@@ -83,15 +85,12 @@ trade = loader.get_latest_trade("AAPL")
 # News
 news_df = loader.get_news_data(symbols="AAPL", start="2024-01-01", end="2024-01-15")
 
-# Streaming
-loader.subscribe_to_updates("AAPL", data_type="trades")
-await loader.start_streaming()
-await loader.stop_streaming()
+loader.disconnect()
 ```
 
 ### Limitations
 - Requires API key (free tier available)
-- Streaming requires a persistent WebSocket connection — call `loader.disconnect()` when done
+- Streaming requires a persistent WebSocket connection. Use `await loader.stop_streaming()` for the stream; `disconnect()` releases the historical client only.
 
 ---
 
@@ -124,9 +123,7 @@ df = loader.get_historical_ohlcv_data(
 
 # Fundamental data
 fundamentals = loader.get_fundamental_data(symbol="AAPL", frequency="quarterly")
-income_statement = fundamentals.get("income_statement")
-balance_sheet = fundamentals.get("balance_sheet")
-cash_flow = fundamentals.get("cash_flow")
+print(fundamentals[["Date", "Symbol"]].head())  # Statements are joined by date.
 ```
 
 ### Limitations
