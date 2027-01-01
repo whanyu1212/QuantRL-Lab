@@ -27,7 +27,15 @@ uv run pytest -k "test_portfolio"          # Tests matching pattern
 uv run pytest --cov=quantrl_lab            # With coverage
 ```
 
-### Code Quality (Pre-commit Hooks)
+### Code Quality (Linting, Type Checking, and Pre-commit Hooks)
+
+CI enforces Ruff linting/formatting and `ty` type checking (`type-check` job). Run them locally after editing Python files:
+
+```bash
+uv run --no-sync ruff check src tests examples
+uv run --no-sync ruff format --check src tests examples
+uv run --no-sync ty check src
+```
 
 Pre-commit hooks run automatically on `git commit`. Run manually with:
 
@@ -40,8 +48,8 @@ pre-commit run --files path/to/file.py     # Before committing changes
 Hook configuration (`.pre-commit-config.yaml`):
 - **Ruff**: `ruff check --fix` for linting and import sorting, then `ruff format` (120 columns).
 
-**CRITICAL: Always verify pre-commit hooks pass after making changes.**
-Common failures: unused imports, unsorted imports, and line length violations.
+**CRITICAL: Always verify Ruff, `ty check src`, and pre-commit hooks pass after making changes.**
+Common failures: unused imports, unsorted imports, line length violations, and missing or incompatible type annotations in `src/`.
 
 ### Documentation
 
