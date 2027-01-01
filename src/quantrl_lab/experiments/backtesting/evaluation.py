@@ -57,7 +57,7 @@ def evaluate_model(
         try:
             # Reset environment
             obs, info = env.reset()
-            episode_results["initial_value"] = info.get("portfolio_value", 100000.0)
+            episode_results["initial_value"] = info.get("portfolio_value", info.get("initial_balance", 100000.0))
 
             terminated = False
             truncated = False

@@ -6,6 +6,14 @@
       show_source: true
       heading_level: 2
 
+## Pipeline configuration and metadata
+
+::: quantrl_lab.data.processing.pipeline_config.ProcessingPipelineConfig
+::: quantrl_lab.data.processing.pipeline_config.SplitConfig
+::: quantrl_lab.data.processing.pipeline_config.CleanupConfig
+::: quantrl_lab.data.processing.pipeline_config.CrossSectionalConfig
+::: quantrl_lab.data.processing.metadata.ProcessingMetadata
+
 ## Data Pipeline
 
 The `DataPipeline` allows for flexible, composable data transformations.
@@ -24,6 +32,7 @@ together in a pipeline.
 ### Available Steps
 
 ::: quantrl_lab.data.processing.steps.features.technical.TechnicalIndicatorStep
+::: quantrl_lab.data.processing.steps.features.cross_sectional.CrossSectionalStep
 ::: quantrl_lab.data.processing.steps.alternative.sentiment.SentimentEnrichmentStep
 ::: quantrl_lab.data.processing.steps.alternative.analyst.AnalystEstimatesStep
 ::: quantrl_lab.data.processing.steps.features.context.MarketContextStep

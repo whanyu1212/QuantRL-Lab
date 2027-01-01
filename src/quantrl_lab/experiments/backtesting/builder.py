@@ -122,7 +122,7 @@ class BacktestEnvironmentBuilder:
             )
             if indicator_config:
                 logger.info(f"Injecting {len(indicator_config)} alpha signals into environment data.")
-                pipeline.add_step(TechnicalIndicatorStep(indicators=indicator_config))
+                pipeline.add_step(TechnicalIndicatorStep(indicators=list(indicator_config)))
 
         # 2. Add custom steps
         for step in self._custom_pipeline_steps:

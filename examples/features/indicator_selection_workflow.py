@@ -53,7 +53,8 @@ def main():
     best_indicators = selector.suggest_indicators(
         metric="sharpe_ratio",
         threshold=0.0,
-        top_k=3,  # Only keep positive Sharpe  # Top 3
+        top_k=3,
+        selection_mode="strategy",
     )
 
     if not best_indicators:

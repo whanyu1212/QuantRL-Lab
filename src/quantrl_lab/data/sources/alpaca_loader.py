@@ -6,7 +6,6 @@ if TYPE_CHECKING:
     import aiohttp
 
 import pandas as pd
-import requests
 from alpaca.data import StockHistoricalDataClient
 from alpaca.data.live import StockDataStream
 from alpaca.data.models import Trade
@@ -17,7 +16,12 @@ from alpaca.data.requests import (
 )
 from loguru import logger
 
-from quantrl_lab.data.exceptions import AuthenticationError, InvalidParametersError
+from quantrl_lab.data.exceptions import (
+    AuthenticationError,
+    DataSourceError,
+    DataValidationError,
+    InvalidParametersError,
+)
 from quantrl_lab.data.interface import (
     ConnectionManaged,
     DataSource,
@@ -28,6 +32,8 @@ from quantrl_lab.data.interface import (
 )
 from quantrl_lab.data.processing.mappings import ALPACA_MAPPINGS
 from quantrl_lab.data.utils import (
+    HTTPRequestWrapper,
+    RetryStrategy,
     add_date_column_from_timestamp,
     format_date_to_string,
     log_dataframe_info,
@@ -47,6 +53,14 @@ class AlpacaDataLoader(
 ):
     """Alpaca implementation that provides market data from Alpaca
     APIs."""
+
+    SUPPORTED_FEATURES = {
+        "historical_bars",
+        "live_data",
+        "streaming",
+        "news",
+        "connection_managed",
+    }
 
     NEWS_API_BASE_URL = "https://data.alpaca.markets/v1beta1/news"
     DEFAULT_NEWS_SORT = "desc"
@@ -75,6 +89,12 @@ class AlpacaDataLoader(
             if not self.api_key or not self.secret_key:
                 raise AuthenticationError("Alpaca API credentials not provided")
             self.stock_stream_client = StockDataStream(self.api_key, self.secret_key)
+        self._news_request_wrapper = HTTPRequestWrapper(
+            max_retries=3,
+            retry_strategy=RetryStrategy.EXPONENTIAL,
+            base_delay=1.0,
+            timeout=30.0,
+        )
 
         self.subscribers = {"quotes": [], "trades": [], "bars": []}
         self._subscribed_symbols = set()
@@ -127,6 +147,15 @@ class AlpacaDataLoader(
             )
         except Exception:
             return False
+
+    def list_available_instruments(
+        self,
+        instrument_type: Optional[str] = None,
+        market: Optional[str] = None,
+        **kwargs,
+    ) -> List[str]:
+        logger.warning("AlpacaDataLoader does not currently implement instrument discovery.")
+        return []
 
     def get_historical_ohlcv_data(
         self,
@@ -337,10 +366,14 @@ class AlpacaDataLoader(
                 params["page_token"] = page_token
 
             try:
-                response = requests.get(self.NEWS_API_BASE_URL, headers=headers, params=params)
-                response.raise_for_status()
-
-                data = response.json()
+                data = self._news_request_wrapper.make_request(
+                    self.NEWS_API_BASE_URL,
+                    headers=headers,
+                    params=params,
+                    raise_on_error=True,
+                )
+                if not isinstance(data, dict):
+                    raise DataValidationError("Expected an object in Alpaca news response")
                 news_items = data.get("news", [])
 
                 if not news_items:
@@ -360,12 +393,11 @@ class AlpacaDataLoader(
                 if not page_token:
                     break
 
-            except requests.exceptions.RequestException as e:
+            except DataSourceError as e:
                 if silent_errors:
                     logger.debug("Silent failure fetching news: {e}", e=e)
-                else:
-                    logger.error("Error fetching news: {e}", e=e)
-                break
+                    return pd.DataFrame()
+                raise
 
         if verbose:
             logger.success("Total news items fetched: {n}", n=len(all_news))
@@ -427,6 +459,8 @@ class AlpacaDataLoader(
                     response.raise_for_status()
                     data = await response.json(content_type=None)
 
+                if not isinstance(data, dict):
+                    raise DataValidationError("Expected an object in Alpaca news response")
                 news_items = data.get("news", [])
                 if not news_items:
                     break

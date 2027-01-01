@@ -3,12 +3,10 @@
 from typing import Dict, List, Optional, Union
 
 import pandas as pd
-from rich.console import Console
+from loguru import logger
 
 from quantrl_lab.data.processing.features.technical import TechnicalFeatureGenerator
-from quantrl_lab.data.processing.processor import ProcessingMetadata
-
-console = Console()
+from quantrl_lab.data.processing.metadata import ProcessingMetadata
 
 
 class TechnicalIndicatorStep:
@@ -24,15 +22,17 @@ class TechnicalIndicatorStep:
         >>> result = step.process(df, metadata)
     """
 
-    def __init__(self, indicators: Optional[List[Union[str, Dict]]] = None):
+    def __init__(self, indicators: Optional[List[Union[str, Dict]]] = None, strict: bool = False):
         """
         Initialize technical indicator step.
 
         Args:
             indicators: List of indicators to apply. Can be strings ("SMA")
                 or dicts ({"SMA": {"window": 20}}).
+            strict: If True, fail fast on unknown or broken indicators.
         """
         self.indicators = indicators or []
+        self.strict = strict
 
     def process(self, data: pd.DataFrame, metadata: ProcessingMetadata) -> pd.DataFrame:
         """
@@ -51,19 +51,27 @@ class TechnicalIndicatorStep:
         if not self.indicators:
             return data.copy()
 
-        try:
-            generator = TechnicalFeatureGenerator(self.indicators)
-            result = generator.generate(data)
+        generator = TechnicalFeatureGenerator(self.indicators, strict=self.strict)
+        result = generator.generate(data)
+        generator_metadata = generator.get_metadata()["last_run"]
 
-            # Update metadata
-            metadata.technical_indicators = self.indicators
+        metadata.technical_indicators = self.indicators
+        metadata.requested_technical_indicators = generator_metadata["requested"]
+        metadata.applied_technical_indicators = generator_metadata["applied"]
+        metadata.skipped_technical_indicators = generator_metadata["skipped"]
+        metadata.failed_technical_indicators = generator_metadata["failed"]
+        metadata.strict_indicators = self.strict
+        metadata.add_required_columns([col for col in result.columns if col not in data.columns])
+        logger.debug(
+            "Applied technical indicators: requested={requested}, applied={applied}, "
+            "skipped={skipped}, failed={failed}",
+            requested=metadata.requested_technical_indicators,
+            applied=metadata.applied_technical_indicators,
+            skipped=metadata.skipped_technical_indicators,
+            failed=metadata.failed_technical_indicators,
+        )
 
-            return result
-        except ValueError as e:
-            raise e
-        except Exception as e:
-            console.print(f"[red]❌ Failed to apply technical indicators: {e}[/red]")
-            return data.copy()
+        return result
 
     def get_step_name(self) -> str:
         """Return step name."""
