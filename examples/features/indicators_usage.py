@@ -111,7 +111,7 @@ def apply_indicator_runs(df: pd.DataFrame, indicator_runs: list[dict]) -> pd.Dat
     return result
 
 
-def main():
+def main() -> None:
     # 1. Fetch some sample data
     logger.info("Fetching sample data (AAPL) from YFinance...")
     loader = YFinanceDataLoader()
@@ -186,7 +186,7 @@ def main():
         """
         result = df.copy()
 
-        def calc_zscore(x):
+        def calc_zscore(x: pd.Series) -> pd.Series:
             rolling_mean = x.rolling(window=window).mean()
             rolling_std = x.rolling(window=window).std()
             return (x - rolling_mean) / rolling_std

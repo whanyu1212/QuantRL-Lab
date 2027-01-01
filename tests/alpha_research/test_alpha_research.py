@@ -369,7 +369,24 @@ class TestMeanReversionStrategy:
         assert SignalType.SELL.value in signals.iloc[:10].values
 
 
-def test_strategy_column_resolution_is_independent_of_direction_order():
+def test_donchian_breaks_prior_bounds() -> None:
+    from quantrl_lab.data.indicators.technical import donchian_channels
+
+    prices = pd.DataFrame({"High": [10, 11, 13, 9], "Low": [8, 9, 10, 6], "Close": [9, 10, 12, 7]})
+    data = donchian_channels(prices, window=2)
+    columns = ChannelBreakoutStrategy.resolve_columns(data.columns.tolist(), {})
+    assert ChannelBreakoutStrategy(**columns).generate_signals(data).tolist() == [0, 0, 1, -1]
+
+
+@pytest.mark.parametrize("metric", ["feature_ic", "score_mean"])
+def test_strategy_rejects_feature_only_metric(metric: str) -> None:
+    from quantrl_lab.alpha_research.selector import AlphaSelector
+
+    with pytest.raises(ValueError, match="not supported"):
+        AlphaSelector(pd.DataFrame()).suggest_indicators(metric=metric, selection_mode="strategy")
+
+
+def test_strategy_column_resolution_is_independent_of_direction_order() -> None:
     columns = ["VORTEX_neg_14", "VORTEX_pos_14"]
     assert CrossoverStrategy.resolve_columns(columns, {}) == {"fast_col": columns[1], "slow_col": columns[0]}
     assert CrossoverStrategy.resolve_columns(["PPO_signal", "PPO_line"], {"slow_col": "override"}) == {

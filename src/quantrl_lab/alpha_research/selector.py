@@ -21,12 +21,14 @@ from quantrl_lab.alpha_research.runner import AlphaRunner
 
 console = Console()
 
-FEATURE_MODE_METRICS = {
+PREDICTIVE_METRICS = {
     "ic",
     "rank_ic",
     "ic_p_value",
     "rank_ic_p_value",
     "mutual_info",
+}
+FEATURE_MODE_METRICS = PREDICTIVE_METRICS | {
     "feature_ic",
     "feature_rank_ic",
     "feature_ic_p_value",
@@ -36,7 +38,7 @@ FEATURE_MODE_METRICS = {
     "score_std",
     "score_abs_mean",
 }
-STRATEGY_MODE_METRICS = FEATURE_MODE_METRICS | {
+STRATEGY_MODE_METRICS = PREDICTIVE_METRICS | {
     "signal_ic",
     "signal_rank_ic",
     "signal_ic_p_value",

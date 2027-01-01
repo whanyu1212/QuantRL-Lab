@@ -131,6 +131,9 @@ class DataSourceRegistry:
         if capabilities is not None:
             return set(capabilities)
 
+        if isinstance(factory, type):
+            return set(getattr(factory, "SUPPORTED_FEATURES", set()))
+
         factory_features = getattr(factory, "supported_features", None)
         if factory_features is not None:
             return set(factory_features)

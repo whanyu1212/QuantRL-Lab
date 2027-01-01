@@ -13,6 +13,8 @@ Requirements:
 Note: This example excludes live/streaming data.
 """
 
+from collections.abc import Callable
+
 from dotenv import load_dotenv
 
 from quantrl_lab.data.exceptions import DataSourceError
@@ -22,7 +24,7 @@ from quantrl_lab.data.sources import AlpacaDataLoader
 load_dotenv()
 
 
-def main():
+def main() -> None:
     # Initialize the data loader
     # API keys are loaded from environment variables by default
     loader = AlpacaDataLoader()
@@ -37,7 +39,7 @@ def main():
     print("Alpaca Data Examples")
     print("=" * 60)
 
-    def run_example_step(title, fn):
+    def run_example_step(title: str, fn: Callable[[], None]) -> None:
         print(f"\n{title}")
         print("-" * 40)
         try:
@@ -50,7 +52,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 1: Fetch historical OHLCV data
     # ------------------------------------------------------------------
-    def example_daily():
+    def example_daily() -> None:
         df = loader.get_historical_ohlcv_data(
             symbols="AAPL",
             start="2024-01-01",
@@ -65,7 +67,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 2: Fetch data for multiple symbols
     # ------------------------------------------------------------------
-    def example_multi():
+    def example_multi() -> None:
         df_multi = loader.get_historical_ohlcv_data(
             symbols=["AAPL", "GOOGL", "TSLA"],
             start="2024-01-01",
@@ -80,7 +82,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 3: Fetch hourly data
     # ------------------------------------------------------------------
-    def example_hourly():
+    def example_hourly() -> None:
         df_hourly = loader.get_historical_ohlcv_data(
             symbols="NVDA",
             start="2024-01-15",
@@ -105,7 +107,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 6: Fetch news data
     # ------------------------------------------------------------------
-    def example_news():
+    def example_news() -> None:
         news_df = loader.get_news_data(
             symbols="AAPL",
             start="2024-01-01",
@@ -126,7 +128,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 7: News for multiple symbols
     # ------------------------------------------------------------------
-    def example_multi_news():
+    def example_multi_news() -> None:
         news_multi = loader.get_news_data(
             symbols=["AAPL", "TSLA", "NVDA"],
             start="2024-01-01",

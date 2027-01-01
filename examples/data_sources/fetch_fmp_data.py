@@ -11,6 +11,8 @@ FMP provides access to:
 Requires API key.
 """
 
+from collections.abc import Callable
+
 from dotenv import load_dotenv
 
 from quantrl_lab.data.exceptions import AuthenticationError, DataSourceError
@@ -20,7 +22,7 @@ from quantrl_lab.data.sources import FMPDataSource
 load_dotenv()
 
 
-def main():
+def main() -> None:
     # Initialize the data loader
     # API key can be provided as argument or via FMP_API_KEY environment variable
     try:
@@ -34,7 +36,7 @@ def main():
     print("Financial Modeling Prep (FMP) Data Examples")
     print("=" * 60)
 
-    def run_example_step(title, fn):
+    def run_example_step(title: str, fn: Callable[[], None]) -> None:
         print(f"\n{title}")
         print("-" * 40)
         try:
@@ -45,7 +47,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 1: Fetch historical OHLCV data (daily)
     # ------------------------------------------------------------------
-    def example_daily():
+    def example_daily() -> None:
         df = loader.get_historical_ohlcv_data(
             symbols="AAPL",
             start="2025-01-01",
@@ -63,7 +65,7 @@ def main():
     start_date = "2025-01-01"
     end_date = "2026-01-01"
 
-    def example_intraday():
+    def example_intraday() -> None:
         df_intraday = loader.get_historical_ohlcv_data(
             symbols="AAPL",
             start=start_date,
@@ -78,7 +80,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 3: Different intraday timeframes
     # ------------------------------------------------------------------
-    def example_timeframes():
+    def example_timeframes() -> None:
         timeframes = ["15min", "1hour"]
         for tf in timeframes:
             df_tf = loader.get_historical_ohlcv_data(
@@ -94,7 +96,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 4: Fetch analyst grades
     # ------------------------------------------------------------------
-    def example_grades():
+    def example_grades() -> None:
         grades = loader.get_historical_grades("AAPL")
         print(f"Retrieved {len(grades)} historical grades")
         print(f"Columns: {grades.columns.tolist()}")
@@ -110,7 +112,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 5: Fetch analyst ratings
     # ------------------------------------------------------------------
-    def example_ratings():
+    def example_ratings() -> None:
         ratings = loader.get_historical_rating("AAPL", limit=500)
         print(f"Retrieved {len(ratings)} historical ratings")
         print(f"Columns: {ratings.columns.tolist()}")
@@ -126,7 +128,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 6: Fetch company profile
     # ------------------------------------------------------------------
-    def example_profile():
+    def example_profile() -> None:
         profile = loader.get_company_profile("AAPL")
         if not profile.empty:
             print(f"Retrieved company profile for {profile.iloc[0].get('symbol', 'Unknown')}")
@@ -141,7 +143,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 7: Historical sector performance
     # ------------------------------------------------------------------
-    def example_sector():
+    def example_sector() -> None:
         sector_perf = loader.get_historical_sector_performance("Technology", start=start_date, end=end_date)
         print(f"Retrieved {len(sector_perf)} records for Technology sector")
         if not sector_perf.empty and "date" in sector_perf.columns:
@@ -154,7 +156,7 @@ def main():
     # ------------------------------------------------------------------
     # Example 8: Historical industry performance
     # ------------------------------------------------------------------
-    def example_industry():
+    def example_industry() -> None:
         industry_perf = loader.get_historical_industry_performance("Biotechnology", start=start_date, end=end_date)
         print(f"Retrieved {len(industry_perf)} records for Biotechnology industry")
         if not industry_perf.empty and "date" in industry_perf.columns:

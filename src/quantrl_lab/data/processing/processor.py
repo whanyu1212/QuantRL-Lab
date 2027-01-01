@@ -20,6 +20,7 @@ from quantrl_lab.data.processing.features.technical import TechnicalFeatureGener
 # chain where all pipeline step files imported from processor.py.
 # Re-exported here for backward compatibility with existing user code.
 from quantrl_lab.data.processing.metadata import ProcessingMetadata  # noqa: F401
+from quantrl_lab.data.processing.pipeline import DataPipeline
 from quantrl_lab.data.processing.pipeline_config import (
     CleanupConfig,
     CrossSectionalConfig,
@@ -90,7 +91,7 @@ class DataProcessor:
         calendar_event_data: Optional[pd.DataFrame] = None,
         sentiment_config: Optional[SentimentConfig] = None,
         sentiment_provider: Optional[SentimentProvider] = None,
-    ):
+    ) -> None:
         if ohlcv_data is None:
             raise ValueError("Required parameter 'ohlcv_data' is missing.")
 
@@ -251,7 +252,7 @@ class DataProcessor:
             has_split or pipeline_config.cross_sectional is not None
         )
 
-        keep_date = pipeline_config.cleanup.keep_date if pipeline_config.cleanup.keep_date is not None else has_split
+        keep_date = has_split or bool(pipeline_config.cleanup.keep_date)
         keep_symbol = (
             pipeline_config.cleanup.keep_symbol
             if pipeline_config.cleanup.keep_symbol is not None
@@ -263,10 +264,9 @@ class DataProcessor:
         self,
         pipeline_config: ProcessingPipelineConfig,
         resolved_indicators: Optional[List[Union[str, Dict]]],
-    ):
+    ) -> DataPipeline:
         """Create a ``DataPipeline`` from the normalized
         configuration."""
-        from quantrl_lab.data.processing.pipeline import DataPipeline
         from quantrl_lab.data.processing.steps import (
             AnalystEstimatesStep,
             ColumnCleanupStep,
@@ -430,7 +430,7 @@ class DataProcessor:
         verbose: bool = False,
         pipeline_config: Optional[ProcessingPipelineConfig] = None,
         **kwargs: Any,
-    ):
+    ) -> DataPipeline:
         """
         Assemble and return a ``DataPipeline`` without executing it.
 
@@ -585,9 +585,10 @@ class DataProcessor:
             for key in split_data:
                 split_data[key] = ColumnCleanupStep(
                     columns_to_drop=normalized_config.cleanup.columns_to_drop,
-                    keep_date=False,
+                    keep_date=bool(normalized_config.cleanup.keep_date),
                     keep_symbol=keep_symbol,
                 ).process(split_data[key], metadata_obj)
+                metadata_obj.final_shapes[key] = split_data[key].shape
 
             return split_data, metadata_obj.to_dict()
         else:

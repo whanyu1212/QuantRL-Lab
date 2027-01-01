@@ -24,10 +24,16 @@ import os
 import sys
 from dataclasses import dataclass
 from time import perf_counter
-from typing import Any, Dict, Optional
+from typing import TYPE_CHECKING, Any, Dict, Optional
+
+if TYPE_CHECKING:
+    from stable_baselines3.common.base_class import BaseAlgorithm
+
+    from quantrl_lab.environments.core.interfaces import BaseRewardStrategy
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import pandas as pd  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 from rich.console import Console  # noqa: E402
 from rich.table import Table  # noqa: E402
@@ -80,12 +86,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
     """Build the preset registry lazily so heavy imports only happen
     when a preset is actually requested."""
 
-    def sac_class():
+    def sac_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import SAC
 
         return SAC
 
-    def sac_config():
+    def sac_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=1e-4,
@@ -100,19 +106,19 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def sac_reward():
+    def sac_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.sharpe import DifferentialSharpeReward
 
         return DifferentialSharpeReward(risk_free_rate=0.0)
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def ppo_class():
+    def ppo_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import PPO
 
         return PPO
 
-    def ppo_config():
+    def ppo_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             ent_coef=0.01,
@@ -125,7 +131,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def ppo_reward():
+    def ppo_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.invalid_action import InvalidActionPenalty
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
@@ -143,12 +149,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def a2c_class():
+    def a2c_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import A2C
 
         return A2C
 
-    def a2c_config():
+    def a2c_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=7e-4,
@@ -162,7 +168,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def a2c_reward():
+    def a2c_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
 
@@ -174,12 +180,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def td3_class():
+    def td3_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import TD3
 
         return TD3
 
-    def td3_config():
+    def td3_config() -> dict[str, Any]:
         import numpy as np
         from stable_baselines3.common.noise import NormalActionNoise
 
@@ -202,7 +208,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def td3_reward():
+    def td3_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
         from quantrl_lab.environments.stock.strategies.rewards.turnover import TurnoverPenaltyReward
@@ -218,12 +224,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def tqc_class():
+    def tqc_class() -> type["BaseAlgorithm"]:
         from sb3_contrib import TQC
 
         return TQC
 
-    def tqc_config():
+    def tqc_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=3e-4,
@@ -240,7 +246,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def tqc_reward():
+    def tqc_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.invalid_action import InvalidActionPenalty
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
@@ -258,12 +264,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def trpo_class():
+    def trpo_class() -> type["BaseAlgorithm"]:
         from sb3_contrib import TRPO
 
         return TRPO
 
-    def trpo_config():
+    def trpo_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=1e-3,
@@ -278,7 +284,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def trpo_reward():
+    def trpo_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.drawdown import DrawdownPenaltyReward
         from quantrl_lab.environments.stock.strategies.rewards.sortino import DifferentialSortinoReward
@@ -296,12 +302,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def crossq_class():
+    def crossq_class() -> type["BaseAlgorithm"]:
         from sb3_contrib import CrossQ
 
         return CrossQ
 
-    def crossq_config():
+    def crossq_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=1e-4,
@@ -317,7 +323,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def crossq_reward():
+    def crossq_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
         from quantrl_lab.environments.stock.strategies.rewards.turnover import TurnoverPenaltyReward
@@ -392,7 +398,7 @@ PRESETS: Dict[str, AlgorithmPreset] = _make_presets()
 # ── Data ──────────────────────────────────────────────────────────────────────
 
 
-def build_processed_data(cfg: RunConfig):
+def build_processed_data(cfg: RunConfig) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Fetch and process data for a single symbol.
 
@@ -435,8 +441,8 @@ def build_processed_data(cfg: RunConfig):
 # ── Training & Evaluation ─────────────────────────────────────────────────────
 
 
-def main(cfg: RunConfig = RunConfig()):
-    algo_key = cfg.algo.upper()
+def main(cfg: RunConfig = RunConfig()) -> None:
+    algo_key = next((key for key in PRESETS if key.casefold() == cfg.algo.casefold()), cfg.algo)
     if algo_key not in PRESETS:
         console.print(f'[red]Unknown algo "{cfg.algo}". Choose from: {", ".join(PRESETS)}[/red]')
         return
@@ -508,18 +514,7 @@ def main(cfg: RunConfig = RunConfig()):
 
     # --- Phase 4: Results ---
     console.rule("[dim]Phase 4: Results[/dim]")
-    from quantrl_lab.experiments.benchmarks import BenchmarkComparison
-
-    # Detect the close price column (handles 'close', 'Close', 'adj_close', etc.)
-    close_col = next((c for c in test_df.columns if c.lower() in ("close", "adj_close")), test_df.columns[3])
-    benchmarks = BenchmarkComparison(
-        result,
-        index_symbol=cfg.symbol,
-        index_start=test_df.index.min().strftime("%Y-%m-%d"),
-        index_end=test_df.index.max().strftime("%Y-%m-%d"),
-        price_series=test_df[close_col],
-    )
-    runner.inspect_result(result, benchmarks=benchmarks)
+    runner.inspect_result(result)
 
     total_sec = perf_counter() - overall_start
     phase_table = Table(title="Script Runtime Summary", show_header=True, header_style="bold green")

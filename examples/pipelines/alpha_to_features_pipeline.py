@@ -27,7 +27,7 @@ from rich.table import Table
 
 from quantrl_lab.alpha_research import INDICATOR_STRATEGY_MAP
 from quantrl_lab.alpha_research.converters import results_to_pipeline_config
-from quantrl_lab.alpha_research.models import AlphaJob
+from quantrl_lab.alpha_research.models import AlphaJob, AlphaResult
 from quantrl_lab.alpha_research.runner import AlphaRunner
 from quantrl_lab.alpha_research.selector import AlphaSelector
 from quantrl_lab.data.processing import DataProcessor
@@ -87,7 +87,7 @@ CANDIDATES = [
 ]
 
 
-def step2_alpha_research(data: pd.DataFrame):
+def step2_alpha_research(data: pd.DataFrame) -> list[AlphaResult]:
     """Run AlphaSelector to rank candidate indicators by feature-mode
     IC."""
     console.rule("[bold cyan]Step 2 · AlphaSelector — indicator ranking[/bold cyan]")
@@ -156,7 +156,7 @@ def step2_alpha_research(data: pd.DataFrame):
 # ── Step 3 — Convert Results → Pipeline Config ───────────────────────────────
 
 
-def step3_build_indicator_specs(completed_results):
+def step3_build_indicator_specs(completed_results: list[AlphaResult]) -> list[dict]:
     """Convert AlphaResult list → deduplicated indicator specs for
     DataProcessor."""
     console.rule("[bold cyan]Step 3 · results_to_pipeline_config()[/bold cyan]")
@@ -179,15 +179,12 @@ def step3_build_indicator_specs(completed_results):
 # ── Step 4 — DataProcessor Pipeline ─────────────────────────────────────────
 
 
-def step4_process_and_split(data: pd.DataFrame, indicator_specs):
+def step4_process_and_split(data: pd.DataFrame, indicator_specs: list[dict], split_config: dict) -> tuple[dict, dict]:
     """Run DataProcessor with the selected indicators and a 70/15/15
     split."""
     console.rule("[bold cyan]Step 4 · DataProcessor.data_processing_pipeline()[/bold cyan]")
 
     processor = DataProcessor(ohlcv_data=data)
-
-    # Ratio-based train / val / test split
-    split_config = {"train": 0.70, "val": 0.15, "test": 0.15}
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -203,7 +200,7 @@ def step4_process_and_split(data: pd.DataFrame, indicator_specs):
 # ── Step 5 — Metadata Inspection ─────────────────────────────────────────────
 
 
-def step5_inspect_metadata(metadata: dict):
+def step5_inspect_metadata(metadata: dict) -> None:
     """Print the ProcessingMetadata returned by the pipeline."""
     console.rule("[bold cyan]Step 5 · ProcessingMetadata[/bold cyan]")
 
@@ -224,7 +221,7 @@ def step5_inspect_metadata(metadata: dict):
 # ── Step 6 — Split Summary ───────────────────────────────────────────────────
 
 
-def step6_split_summary(splits: dict):
+def step6_split_summary(splits: dict) -> None:
     """Print shape, date range, and feature columns for each split."""
     console.rule("[bold cyan]Step 6 · Per-split summary[/bold cyan]")
 
@@ -261,7 +258,7 @@ def step6_split_summary(splits: dict):
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 
-def main():
+def main() -> None:
     console.print(
         "\n[bold]Alpha Research → Feature Pipeline Integration Example[/bold]\n"
         "[dim]No API keys required — all data is synthetic.[/dim]\n"
@@ -271,7 +268,15 @@ def main():
     data = step1_load_data()
 
     # 2. Alpha research — rank indicators by IC
-    completed_results = step2_alpha_research(data)
+    # Fix the raw date boundaries before indicator warm-up drops any rows.
+    dates = data.index
+    val_start, test_start = int(len(dates) * 0.70), int(len(dates) * 0.85)
+    split_config = {
+        "train": (dates[0], dates[val_start - 1]),
+        "val": (dates[val_start], dates[test_start - 1]),
+        "test": (dates[test_start], dates[-1]),
+    }
+    completed_results = step2_alpha_research(data.iloc[:val_start])
 
     # 3. Convert results to indicator specs
     if not completed_results:
@@ -280,7 +285,7 @@ def main():
     indicator_specs = step3_build_indicator_specs(completed_results)
 
     # 4. DataProcessor: apply indicators + split
-    splits, metadata = step4_process_and_split(data, indicator_specs)
+    splits, metadata = step4_process_and_split(data, indicator_specs, split_config)
 
     # 5. Inspect metadata
     step5_inspect_metadata(metadata)

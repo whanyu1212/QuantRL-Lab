@@ -57,7 +57,7 @@ def make_ohlcv(n: int = 252, seed: int = 42) -> pd.DataFrame:
 # ── 1. generate_scores() ──────────────────────────────────────────────────
 
 
-def demo_generate_scores(data: pd.DataFrame):
+def demo_generate_scores(data: pd.DataFrame) -> None:
     console.rule("[bold cyan]1. generate_scores()[/bold cyan]")
 
     # Add indicators manually so we can show scores from multiple strategies
@@ -107,7 +107,7 @@ def demo_generate_scores(data: pd.DataFrame):
 # ── 2. analyze_signal() ───────────────────────────────────────────────────
 
 
-def demo_analyze_signal(data: pd.DataFrame):
+def demo_analyze_signal(data: pd.DataFrame) -> None:
     console.rule("[bold cyan]2. analyze_signal() — one-call signal quality[/bold cyan]")
 
     sma = data["Close"].rolling(20).mean()
@@ -136,7 +136,7 @@ def demo_analyze_signal(data: pd.DataFrame):
 # ── 3. calculate_pearson_ic / calculate_rank_ic ───────────────────────────
 
 
-def demo_ic_functions(data: pd.DataFrame):
+def demo_ic_functions(data: pd.DataFrame) -> None:
     console.rule("[bold cyan]3. calculate_pearson_ic / calculate_rank_ic[/bold cyan]")
 
     fwd_returns = calculate_forward_returns(data["Close"], periods=5)
@@ -165,7 +165,7 @@ def demo_ic_functions(data: pd.DataFrame):
 # ── 4. AlphaJob.tags + allow_short=False ─────────────────────────────────
 
 
-def demo_tags_and_long_only(data: pd.DataFrame):
+def demo_tags_and_long_only(data: pd.DataFrame) -> None:
     console.rule("[bold cyan]4. AlphaJob.tags and allow_short=False[/bold cyan]")
 
     runner = AlphaRunner(verbose=False)
@@ -211,7 +211,7 @@ def demo_tags_and_long_only(data: pd.DataFrame):
 # ── 5. Signals vs. Scores side-by-side from AlphaRunner ──────────────────
 
 
-def demo_signals_vs_scores(data: pd.DataFrame):
+def demo_signals_vs_scores(data: pd.DataFrame) -> None:
     console.rule("[bold cyan]5. Signals vs. Scores from a completed AlphaResult[/bold cyan]")
 
     runner = AlphaRunner(verbose=False)
@@ -250,7 +250,7 @@ def demo_signals_vs_scores(data: pd.DataFrame):
     )
 
 
-def main():
+def main() -> None:
     data = make_ohlcv()
 
     demo_generate_scores(data)

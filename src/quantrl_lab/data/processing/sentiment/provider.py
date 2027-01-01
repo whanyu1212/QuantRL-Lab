@@ -56,9 +56,6 @@ class HuggingFaceProvider:
         """
         self.hf_config = hf_config or HuggingFaceConfig()
         self._pipeline: Optional["Pipeline"] = None
-        # Tracks whether we're running on a hardware accelerator (CUDA/MPS) so
-        # we can safely choose a larger batch size for higher throughput.
-        self._uses_accelerator = False
 
     def _get_pipeline(self) -> "Pipeline":
         """
@@ -86,24 +83,21 @@ class HuggingFaceProvider:
                 # This specifically speeds up macOS arm64 by using MPS instead of CPU.
                 device: int | str = -1
                 backend = "cpu"
-                self._uses_accelerator = False
 
                 if self.hf_config.device == 0:
                     if torch.cuda.is_available():
                         device = 0
                         backend = "cuda"
-                        self._uses_accelerator = True
                     elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
                         device = "mps"
                         backend = "mps"
-                        self._uses_accelerator = True
 
                 self._pipeline = pipeline(
                     "text-classification",
                     model=self.hf_config.model_name,
                     tokenizer=self.hf_config.model_name,
                     device=device,
-                    dtype=torch.float16 if self._uses_accelerator else "auto",
+                    dtype=torch.float16 if backend != "cpu" else "auto",
                     truncation=self.hf_config.truncation,
                     top_k=self.hf_config.top_k,
                     max_length=self.hf_config.max_length,
@@ -173,16 +167,9 @@ class HuggingFaceProvider:
             if not texts_to_analyze:
                 raise ValueError("No valid text data found for sentiment analysis")
 
-            # Use a larger effective batch size on accelerators to improve
-            # throughput. CPU keeps user-configured size to avoid memory spikes.
-            effective_batch_size = self.hf_config.batch_size
-            if self._uses_accelerator:
-                effective_batch_size = max(self.hf_config.batch_size, 32)
-
-            # === Run sentiment analysis ===
             sentiments = sentiment_pipeline(
                 texts_to_analyze,
-                batch_size=effective_batch_size,
+                batch_size=self.hf_config.batch_size,
                 truncation=self.hf_config.truncation,
             )
 

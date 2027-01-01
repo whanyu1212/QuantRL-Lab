@@ -11,6 +11,9 @@ Validates the full workflow end-to-end on a single symbol with Optuna:
 
 import os
 import sys
+from datetime import datetime
+
+import pandas as pd
 
 # Allow ``python examples/end_to_end/single_asset/tune_single_symbol.py``
 # to resolve the shared package regardless of working directory.
@@ -24,6 +27,7 @@ console = Console()
 
 # ── Shared utilities ──────────────────────────────────────────────────────────
 from shared.data_utils import (  # noqa: E402
+    DataSources,
     get_date_range,
     init_data_sources,
 )
@@ -39,7 +43,7 @@ N_TRIALS = 20  # Minimum ~20 trials for meaningful Optuna search
 # ── Data ──────────────────────────────────────────────────────────────────────
 
 
-def fetch_sync_enrichment(sources, symbol: str, start_date, end_date) -> dict:
+def fetch_sync_enrichment(sources: DataSources, symbol: str, start_date: datetime, end_date: datetime) -> dict:
     """
     Synchronously fetch optional FMP + Alpaca enrichment for one symbol.
 
@@ -90,7 +94,7 @@ def fetch_sync_enrichment(sources, symbol: str, start_date, end_date) -> dict:
     return enrichment
 
 
-def build_processed_data(symbol: str):
+def build_processed_data(symbol: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """
     Fetch and process data for a single symbol.
 
@@ -136,7 +140,7 @@ def build_processed_data(symbol: str):
 # ── Tuning ────────────────────────────────────────────────────────────────────
 
 
-def main():
+def main() -> None:
     console.rule(f"[bold blue]Single-Stock Tuning — {SYMBOL}[/bold blue]")
 
     # --- Phase 1: Data (fetch + alpha selection + 3-way split) ---

@@ -84,6 +84,14 @@ class TestHuggingFaceProviderAnalyze:
         # For a binary classifier, the most likely label has at least half the probability.
         assert result["sentiment_score"].between(0.5, 1.0).all()
 
+    def test_respects_accelerator_batch_size(self, sample_news_data: pd.DataFrame) -> None:
+        from unittest.mock import MagicMock
+
+        provider = HuggingFaceProvider(HuggingFaceConfig(batch_size=2, device=0))
+        provider._pipeline = MagicMock(return_value=[{"score": 0.6}] * len(sample_news_data))
+        provider.analyze(sample_news_data, SentimentConfig())
+        assert provider._pipeline.call_args.kwargs["batch_size"] == 2
+
     def test_analyze_with_preexisting_scores(self, sample_news_with_scores):
         """Test that pre-existing scores are used without running
         model."""

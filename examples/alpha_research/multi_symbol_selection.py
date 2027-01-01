@@ -70,7 +70,7 @@ FAST_CANDIDATES = [
 # ── 1. suggest_for_universe() ──────────────────────────────────────────────
 
 
-def demo_suggest_for_universe():
+def demo_suggest_for_universe() -> None:
     console.rule("[bold cyan]1. AlphaSelector.suggest_for_universe()[/bold cyan]")
 
     console.print(f"Universe: {list(UNIVERSE.keys())}  |  Candidates tested per symbol: {len(FAST_CANDIDATES)}\n")
@@ -102,7 +102,7 @@ def demo_suggest_for_universe():
 # ── 2. results_to_pipeline_config() direct usage ──────────────────────────
 
 
-def demo_results_to_pipeline_config():
+def demo_results_to_pipeline_config() -> None:
     console.rule("[bold cyan]2. converters.results_to_pipeline_config()[/bold cyan]")
 
     # Build a small batch of jobs with multiple windows per indicator
@@ -163,7 +163,7 @@ def demo_results_to_pipeline_config():
 # ── 3. Per-symbol selection summary table ─────────────────────────────────
 
 
-def demo_per_symbol_comparison():
+def demo_per_symbol_comparison() -> None:
     console.rule("[bold cyan]3. Per-symbol selection comparison[/bold cyan]")
 
     table = Table(title="Best indicator per symbol (IC metric)")
@@ -204,7 +204,7 @@ def demo_per_symbol_comparison():
     console.print(table)
 
 
-def main():
+def main() -> None:
     demo_suggest_for_universe()
     demo_results_to_pipeline_config()
     demo_per_symbol_comparison()

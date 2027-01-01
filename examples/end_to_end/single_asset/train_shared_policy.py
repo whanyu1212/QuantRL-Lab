@@ -15,10 +15,10 @@ across all tickers.
 
 Usage::
 
-    python train_multi_symbol.py --algo SAC
-    python train_multi_symbol.py --algo RecurrentPPO --total-timesteps 1000000
-    python train_multi_symbol.py --algo TD3 --period-years 3
-    python train_multi_symbol.py --algo TQC --algorithm-config '{"learning_rate": 3e-4}'
+    python train_shared_policy.py --algo SAC
+    python train_shared_policy.py --algo RecurrentPPO --total-timesteps 1000000
+    python train_shared_policy.py --algo TD3 --period-years 3
+    python train_shared_policy.py --algo TQC --algorithm-config '{"learning_rate": 3e-4}'
 
 Shared infrastructure (data-source init, date helpers) lives in
 ``examples/end_to_end/shared/data_utils.py``.
@@ -31,8 +31,14 @@ import os
 import sys
 import warnings
 from dataclasses import dataclass
+from datetime import datetime
 from time import perf_counter
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+
+if TYPE_CHECKING:
+    from stable_baselines3.common.base_class import BaseAlgorithm
+
+    from quantrl_lab.environments.core.interfaces import BaseRewardStrategy
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -45,6 +51,7 @@ load_dotenv()
 warnings.filterwarnings("ignore")
 console = Console()
 
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from shared.data_utils import (  # noqa: E402
     DataSources,
@@ -66,7 +73,7 @@ class RunConfig:
     total_timesteps: int = 1_000_000
     algorithm_config: Optional[Dict[str, Any]] = None  # overrides/merges with preset
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.symbols is None:
             self.symbols = list(DEFAULT_SYMBOLS)
 
@@ -105,12 +112,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ── Off-policy ─────────────────────────────────────────────────────────────
 
-    def sac_class():
+    def sac_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import SAC
 
         return SAC
 
-    def sac_config():
+    def sac_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=1e-4,
@@ -126,19 +133,19 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def sac_reward():
+    def sac_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.sharpe import DifferentialSharpeReward
 
         return DifferentialSharpeReward(risk_free_rate=0.0)
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def td3_class():
+    def td3_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import TD3
 
         return TD3
 
-    def td3_config():
+    def td3_config() -> dict[str, Any]:
         import numpy as np
         from stable_baselines3.common.noise import NormalActionNoise
 
@@ -161,7 +168,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def td3_reward():
+    def td3_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
         from quantrl_lab.environments.stock.strategies.rewards.turnover import TurnoverPenaltyReward
@@ -174,12 +181,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def tqc_class():
+    def tqc_class() -> type["BaseAlgorithm"]:
         from sb3_contrib import TQC
 
         return TQC
 
-    def tqc_config():
+    def tqc_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=3e-4,
@@ -196,7 +203,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def tqc_reward():
+    def tqc_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
         from quantrl_lab.environments.stock.strategies.rewards.turnover import TurnoverPenaltyReward
@@ -209,12 +216,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def crossq_class():
+    def crossq_class() -> type["BaseAlgorithm"]:
         from sb3_contrib import CrossQ
 
         return CrossQ
 
-    def crossq_config():
+    def crossq_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=1e-4,
@@ -230,7 +237,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def crossq_reward():
+    def crossq_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
         from quantrl_lab.environments.stock.strategies.rewards.turnover import TurnoverPenaltyReward
@@ -243,12 +250,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ── On-policy ──────────────────────────────────────────────────────────────
 
-    def recurrent_ppo_class():
+    def recurrent_ppo_class() -> type["BaseAlgorithm"]:
         from sb3_contrib import RecurrentPPO
 
         return RecurrentPPO
 
-    def recurrent_ppo_config():
+    def recurrent_ppo_config() -> dict[str, Any]:
         return dict(
             policy="MlpLstmPolicy",
             ent_coef=0.05,
@@ -268,7 +275,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def recurrent_ppo_reward():
+    def recurrent_ppo_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.drawdown import DrawdownPenaltyReward
         from quantrl_lab.environments.stock.strategies.rewards.execution_bonus import LimitExecutionReward
@@ -290,12 +297,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def ppo_class():
+    def ppo_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import PPO
 
         return PPO
 
-    def ppo_config():
+    def ppo_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             ent_coef=0.01,
@@ -308,7 +315,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def ppo_reward():
+    def ppo_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.invalid_action import InvalidActionPenalty
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
@@ -326,12 +333,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def a2c_class():
+    def a2c_class() -> type["BaseAlgorithm"]:
         from stable_baselines3 import A2C
 
         return A2C
 
-    def a2c_config():
+    def a2c_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=7e-4,
@@ -345,7 +352,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def a2c_reward():
+    def a2c_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.portfolio_value import PortfolioValueChangeReward
 
@@ -357,12 +364,12 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
 
     # ──────────────────────────────────────────────────────────────────────────
 
-    def trpo_class():
+    def trpo_class() -> type["BaseAlgorithm"]:
         from sb3_contrib import TRPO
 
         return TRPO
 
-    def trpo_config():
+    def trpo_config() -> dict[str, Any]:
         return dict(
             policy="MlpPolicy",
             learning_rate=1e-3,
@@ -377,7 +384,7 @@ def _make_presets() -> Dict[str, AlgorithmPreset]:
             verbose=0,
         )
 
-    def trpo_reward():
+    def trpo_reward() -> "BaseRewardStrategy":
         from quantrl_lab.environments.stock.strategies.rewards.composite import CompositeReward
         from quantrl_lab.environments.stock.strategies.rewards.drawdown import DrawdownPenaltyReward
         from quantrl_lab.environments.stock.strategies.rewards.sortino import DifferentialSortinoReward
@@ -466,8 +473,8 @@ async def _fetch_enrichment_for_symbol(
     fmp: Optional[Any],
     alpaca: Optional[Any],
     symbol: str,
-    start_date,
-    end_date,
+    start_date: datetime,
+    end_date: datetime,
 ) -> Dict[str, Any]:
     """
     Concurrently fetch all optional enrichment data for a single symbol.
@@ -520,12 +527,10 @@ async def _fetch_enrichment_for_symbol(
                     sector_tasks.append(fmp.async_fetch_industry_perf(session, industry, start_str, end_str))
                 if sector_tasks:
                     sector_outcomes = await asyncio.gather(*sector_tasks, return_exceptions=True)
-                    si = 0
-                    if sector and not isinstance(sector_outcomes[si], Exception):
-                        _, result["sector_perf_df"] = sector_outcomes[si]
-                        si += 1
-                    if industry and si < len(sector_outcomes) and not isinstance(sector_outcomes[si], Exception):
-                        _, result["industry_perf_df"] = sector_outcomes[si]
+                    if sector and not isinstance(sector_outcomes[0], Exception):
+                        _, result["sector_perf_df"] = sector_outcomes[0]
+                    if industry and not isinstance(sector_outcomes[-1], Exception):
+                        _, result["industry_perf_df"] = sector_outcomes[-1]
         idx += 1
 
     if alpaca_task and not isinstance(outcomes[idx], Exception):
@@ -537,8 +542,8 @@ async def _fetch_enrichment_for_symbol(
 async def _fetch_all_symbol_data(
     symbols: List[str],
     sources: DataSources,
-    start_date,
-    end_date,
+    start_date: datetime,
+    end_date: datetime,
 ) -> Tuple[Dict[str, pd.DataFrame], Dict[str, Dict]]:
     """
     Concurrently fetch OHLCV and optional enrichment for all symbols.
@@ -588,7 +593,7 @@ async def _fetch_all_symbol_data(
 # ── Data pipeline ─────────────────────────────────────────────────────────────
 
 
-def get_multi_stock_data(cfg: RunConfig) -> pd.DataFrame:
+def get_multi_stock_data(cfg: RunConfig) -> tuple[pd.DataFrame, pd.Timestamp]:
     """
     Fetch and process panel data for multiple symbols with shared
     feature engineering.
@@ -598,7 +603,7 @@ def get_multi_stock_data(cfg: RunConfig) -> pd.DataFrame:
 
     Returns:
         Panel DataFrame (DatetimeIndex) with a ``Symbol`` column and a shared
-        feature set across all symbols.
+        feature set across all symbols, and the first holdout timestamp.
     """
     console.print("[bold blue]Starting Multi-Stock Data Acquisition...[/bold blue]")
 
@@ -612,8 +617,11 @@ def get_multi_stock_data(cfg: RunConfig) -> pd.DataFrame:
     from quantrl_lab.alpha_research import AlphaSelector
 
     console.print("[bold purple]Running Alpha Selection across all stocks (union approach)...[/bold purple]")
+    dates = pd.DatetimeIndex(pd.concat(raw_data.values()).index.unique()).sort_values()
+    split_date = dates[int(len(dates) * 0.8)]
+    training = {sym: frame.loc[frame.index < split_date].sort_index() for sym, frame in raw_data.items()}
     indicators = AlphaSelector.suggest_for_universe(
-        {sym: raw_df for sym, raw_df in raw_data.items()},
+        {sym: frame for sym, frame in training.items() if not frame.empty},
         metric="ic",
         threshold=0.02,
         top_k=4,
@@ -630,15 +638,17 @@ def get_multi_stock_data(cfg: RunConfig) -> pd.DataFrame:
         try:
             enrich = enrichment.get(sym, {})
             processor = DataProcessor(
-                ohlcv_data=raw_df,
+                ohlcv_data=raw_df.sort_index(),
                 analyst_ratings=enrich.get("ratings_df"),
                 sector_performance=enrich.get("sector_perf_df"),
                 industry_performance=enrich.get("industry_perf_df"),
                 news_data=enrich.get("news_df"),
             )
             processed_df, _ = processor.data_processing_pipeline(indicators=indicators, verbose=False)
+            processed_df = processed_df.select_dtypes(include="number").replace([np.inf, -np.inf], np.nan)
             processed_df["Symbol"] = sym
-            if len(processed_df) <= cfg.window_size:
+            train_size = (processed_df.index < split_date).sum()
+            if min(train_size, len(processed_df) - train_size) <= cfg.window_size:
                 console.print(f"[yellow]{sym}: dataset too small after processing — skipping.[/yellow]")
                 continue
             processed_dfs.append(processed_df)
@@ -648,13 +658,15 @@ def get_multi_stock_data(cfg: RunConfig) -> pd.DataFrame:
     if not processed_dfs:
         raise ValueError("No data processed for any symbol.")
 
-    return pd.concat(processed_dfs).sort_index()
+    # Concatenation aligns columns; zero is the neutral value for unavailable enrichment.
+    panel = pd.concat(processed_dfs).sort_index().fillna(0.0)
+    return panel, split_date
 
 
 # ── Training & Evaluation ─────────────────────────────────────────────────────
 
 
-def main(cfg: RunConfig = RunConfig()):
+def main(cfg: RunConfig = RunConfig()) -> None:
     algo_key = cfg.algo
     # Normalise casing: accept 'recurrentppo' → 'RecurrentPPO', 'sac' → 'SAC', etc.
     for key in PRESETS:
@@ -675,7 +687,7 @@ def main(cfg: RunConfig = RunConfig()):
     console.rule("[dim]Phase 1: Data & Split[/dim]")
     t0 = perf_counter()
     try:
-        full_data = get_multi_stock_data(cfg)
+        full_data, split_date = get_multi_stock_data(cfg)
     except Exception as exc:
         console.print(f"[red]Failed to fetch/process data: {exc}[/red]")
         import traceback
@@ -687,8 +699,6 @@ def main(cfg: RunConfig = RunConfig()):
         console.print("[red]Need at least 2 symbols in panel data. Exiting.[/red]")
         return
 
-    unique_dates = full_data.index.unique().sort_values()
-    split_date = unique_dates[int(len(unique_dates) * 0.8)]
     train_data = full_data[full_data.index < split_date]
     test_data = full_data[full_data.index >= split_date]
     data_sec = perf_counter() - t0

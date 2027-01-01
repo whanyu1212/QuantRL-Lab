@@ -24,7 +24,7 @@ class AlphaSelectionConfig:
     top_k: int = 5
     selection_mode: str = FEATURE_SELECTION_MODE
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Validate the requested selection mode."""
         self.selection_mode = validate_selection_mode(self.selection_mode)
 

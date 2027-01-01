@@ -59,6 +59,15 @@ class TestDataProcessorSplitting:
             }
         )
 
+    @pytest.mark.parametrize("keep_date", [True, False])
+    def test_explicit_date_cleanup_after_split(self, sample_ohlcv_data: pd.DataFrame, keep_date: bool) -> None:
+        splits, metadata = DataProcessor(sample_ohlcv_data).data_processing_pipeline(
+            cleanup_config={"keep_date": keep_date}, split_config={"train": 0.8, "test": 0.2}
+        )
+        for key, frame in splits.items():
+            assert ("Date" in frame) is keep_date
+            assert metadata["final_shapes"][key] == frame.shape
+
     def test_ratio_based_split_backward_compatibility(self, sample_ohlcv_data):
         """Test that ratio-based splitting still works with existing
         API."""

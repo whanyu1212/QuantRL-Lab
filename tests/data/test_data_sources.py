@@ -582,6 +582,14 @@ class TestDataSourceRegistry:
 
         assert isinstance(result, pd.DataFrame)
 
+    def test_register_source_infers_class_capabilities_without_instantiation(self) -> None:
+        from quantrl_lab.data.source_registry import DataSourceRegistry
+
+        registry = DataSourceRegistry(sources={})
+        with patch.object(YFinanceDataLoader, "__init__", side_effect=AssertionError):
+            registry.register_source("custom", YFinanceDataLoader)
+        assert "custom" in registry.list_sources_by_capability("historical_bars")
+
     def test_register_source_infers_capabilities_from_factory_instance(self):
         """Test custom zero-arg factories remain discoverable by
         capability."""

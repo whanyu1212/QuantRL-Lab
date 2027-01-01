@@ -749,8 +749,8 @@ class ChannelBreakoutStrategy(VectorizedTradingStrategy):
         if not all(col in data.columns for col in required):
             return signals
 
-        upper = data[self.upper_col] * (1.0 + self.breakout_buffer)
-        lower = data[self.lower_col] * (1.0 - self.breakout_buffer)
+        upper = data[self.upper_col].shift(1) * (1.0 + self.breakout_buffer)
+        lower = data[self.lower_col].shift(1) * (1.0 - self.breakout_buffer)
         long_entries = data["Close"] > upper
         short_entries = data["Close"] < lower
 
