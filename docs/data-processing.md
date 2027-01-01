@@ -19,13 +19,40 @@ Both produce the same output: a cleaned, feature-enriched DataFrame (and optiona
 | `SentimentEnrichmentStep` | Merges news sentiment scores | `news_data`, `provider`, `fillna_strategy` |
 | `AnalystEstimatesStep` | Merges analyst grades / ratings | `grades_df`, `ratings_df` |
 | `MarketContextStep` | Merges sector / industry performance | `sector_perf_df`, `industry_perf_df` |
-| `CrossSectionalStep` | Computes cross-sectional features across a basket | `columns`, `methods` |
+| `CrossSectionalStep` | Computes cross-sectional features across a basket | `columns`, `methods`, `date_column` |
 
 ---
 
 ## High-Level Usage: `DataProcessor`
 
 Use `DataProcessor` when you want a single call to handle everything — indicators, sentiment, analyst data, numeric conversion, cleanup, and optional splitting.
+
+### Typed config assembly
+
+`DataProcessor` now supports typed pipeline config objects when you want a clearer, more inspectable assembly flow:
+
+```python
+from quantrl_lab.data.processing import (
+    CleanupConfig,
+    CrossSectionalConfig,
+    ProcessingPipelineConfig,
+    SplitConfig,
+)
+
+pipeline_config = ProcessingPipelineConfig(
+    indicators=[{"SMA": {"window": 20}}, "RSI"],
+    cross_sectional=CrossSectionalConfig(columns=["Close"], methods=["rank"]),
+    split=SplitConfig(splits={"train": 0.7, "test": 0.3}),
+    cleanup=CleanupConfig(),
+    strict_indicators=True,
+)
+
+pipeline = processor.build_pipeline(pipeline_config=pipeline_config)
+print(pipeline.get_step_names())
+print(pipeline.describe())
+
+processed, metadata = processor.data_processing_pipeline(pipeline_config=pipeline_config)
+```
 
 ### Minimal example
 
@@ -40,7 +67,7 @@ raw_df = loader.get_historical_ohlcv_data(
 
 processor = DataProcessor(ohlcv_data=raw_df)
 processed_df, metadata = processor.data_processing_pipeline(
-    indicators=["SMA", "RSI", "MACD"]
+    indicators=["SMA", "RSI", "MACD", "CMF"]
 )
 
 print(processed_df.shape)
@@ -51,7 +78,7 @@ print(metadata["technical_indicators"])
 
 ```python
 processed, metadata = processor.data_processing_pipeline(
-    indicators=["SMA", "EMA", "RSI", "BBANDS"],
+    indicators=["SMA", "EMA", "RSI", "BB"],
     split_config={"train": 0.7, "val": 0.1, "test": 0.2},
 )
 
@@ -84,8 +111,9 @@ indicators = [
     "RSI",                             # default window=14
     {"SMA": {"window": 50}},           # custom window
     {"EMA": {"window": 20}},
-    {"BBANDS": {"window": 20, "num_std": 2.5}},
+    {"BB": {"window": 20, "num_std": 2.5}},
     {"MACD": {"fast": 8, "slow": 21, "signal": 9}},
+    {"SUPERTREND": {"window": 10, "multiplier": 3.0}},
 ]
 
 processed_df, metadata = processor.data_processing_pipeline(indicators=indicators)
@@ -159,9 +187,11 @@ For reproducible experiments, define indicators in YAML or JSON and load them:
       - RSI
       - EMA:
           window: 20
-      - BBANDS:
+      - BB:
           window: 20
           num_std: 2.0
+      - ROC:
+          window: 12
     ```
 
 === "JSON"
@@ -172,7 +202,8 @@ For reproducible experiments, define indicators in YAML or JSON and load them:
         "SMA",
         "RSI",
         {"EMA": {"window": 20}},
-        {"BBANDS": {"window": 20, "num_std": 2.0}}
+        {"BB": {"window": 20, "num_std": 2.0}},
+        {"ROC": {"window": 12}}
       ]
     }
     ```
@@ -225,6 +256,18 @@ print(pipeline)
 print(len(pipeline))   # 2
 ```
 
+`DataPipeline.describe()` returns a structured summary:
+
+```python
+{
+    "step_count": 2,
+    "steps": [
+        {"index": 1, "name": "Technical Indicators", "type": "TechnicalIndicatorStep"},
+        {"index": 2, "name": "Column Cleanup", "type": "ColumnCleanupStep"},
+    ],
+}
+```
+
 ---
 
 ## Step Reference
@@ -241,8 +284,10 @@ step = TechnicalIndicatorStep(
         "SMA",                             # SMA with default window
         "RSI",                             # RSI with default window=14
         {"EMA": {"window": 20}},
-        {"BBANDS": {"window": 20, "num_std": 2.0}},
+        {"BB": {"window": 20, "num_std": 2.0}},
         {"MACD": {"fast": 12, "slow": 26, "signal": 9}},
+        {"CMF": {"window": 20}},
+        {"SUPERTREND": {"window": 10, "multiplier": 3.0}},
         "ATR",
         "OBV",
     ]
@@ -255,7 +300,7 @@ To see all registered indicators:
 from quantrl_lab.data.indicators.registry import IndicatorRegistry
 
 print(IndicatorRegistry.list_all())
-# ['SMA', 'EMA', 'RSI', 'MACD', 'BBANDS', 'ATR', 'OBV', ...]
+# ['SMA', 'EMA', 'RSI', 'MACD', 'ATR', 'BB', 'ROC', 'PPO', 'CMF', 'SUPERTREND', ...]
 ```
 
 ---
@@ -362,6 +407,11 @@ Added columns are prefixed with `sector_` and `industry_` respectively. Pass onl
 ### `CrossSectionalStep`
 
 Computes cross-sectional features across a **basket of stocks** (panel data). Groups by date and normalises each feature relative to all stocks present on that day. Only meaningful with 2+ symbols; silently bypasses if a single symbol is detected.
+
+The step now works with either:
+- a `DatetimeIndex`
+- a date-like column such as `Date` / `Timestamp`
+- an explicit `date_column=...` override
 
 ```python
 from quantrl_lab.data.processing.steps import CrossSectionalStep

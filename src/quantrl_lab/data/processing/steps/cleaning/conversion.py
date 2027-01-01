@@ -5,7 +5,7 @@ from typing import List, Optional
 import pandas as pd
 
 from quantrl_lab.data.config import config
-from quantrl_lab.data.processing.processor import ProcessingMetadata
+from quantrl_lab.data.processing.metadata import ProcessingMetadata
 
 
 def _should_convert(column: str, values: pd.Series) -> bool:
