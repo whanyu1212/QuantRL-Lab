@@ -1,6 +1,9 @@
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import optuna
 import pytest
+from stable_baselines3 import PPO
 
 from quantrl_lab.experiments.backtesting.config.environment_config import BacktestEnvironmentConfig
 from quantrl_lab.experiments.backtesting.core import ExperimentResult
@@ -55,6 +58,30 @@ class TestOptunaRunner:
 
         # Check if optimize was called
         mock_study.optimize.assert_called_once()
+
+    def test_sqlite_study_persists_sampled_trial(
+        self, tmp_path: Path, mock_env_config: MagicMock, mock_backtest_runner: MagicMock
+    ) -> None:
+        """Run real Optuna sampling and storage without training an agent."""
+        storage = f"sqlite:///{tmp_path / 'study.db'}"
+        mock_backtest_runner.run_job.return_value = MagicMock(status="completed", metrics={"loss": 0.25})
+        OptunaRunner(mock_backtest_runner, storage_url=storage).optimize_hyperparameters(
+            algo_class=PPO,
+            env_config=mock_env_config,
+            search_space={"learning_rate": {"type": "float", "low": 0.001, "high": 0.01, "log": True}},
+            study_name="sqlite_test",
+            n_trials=1,
+            optimization_metric="loss",
+            direction="minimize",
+        )
+
+        study = optuna.load_study(study_name="sqlite_test", storage=storage)
+        assert study.direction == optuna.study.StudyDirection.MINIMIZE
+        assert len(study.trials) == 1
+        assert study.best_value == pytest.approx(0.25)
+        assert 0.001 <= study.best_params["learning_rate"] <= 0.01
+        mock_backtest_runner.run_job.assert_called_once()
+        assert mock_backtest_runner.run_job.call_args.args[0].algorithm_config == study.best_params
 
     def test_objective_execution(self, runner, mock_env_config, mock_backtest_runner):
         # Setup mocks

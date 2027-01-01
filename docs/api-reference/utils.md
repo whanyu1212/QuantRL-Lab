@@ -10,6 +10,9 @@
     options:
         show_root_heading: true
 
+`OptunaRunner.optimize_hyperparameters` accepts `direction="maximize"` (default) or `direction="minimize"`.
+Use a distinct study name when changing the metric or direction: an existing SQLite study retains its original direction.
+
 ::: quantrl_lab.experiments.tuning.optuna_runner
     options:
         show_root_heading: true
