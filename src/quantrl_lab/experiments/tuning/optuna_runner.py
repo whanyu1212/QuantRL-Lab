@@ -1,5 +1,5 @@
 import os
-from typing import Any, Callable, Dict, Optional, Union
+from typing import Any, Callable, Dict, Literal, Optional, Union
 
 import optuna
 from rich.console import Console
@@ -162,7 +162,7 @@ class OptunaRunner:
     def optimize_hyperparameters(
         self,
         algo_class,
-        env_config: Dict[str, Any],
+        env_config: Union[Dict[str, Any], BacktestEnvironmentConfig],
         search_space: Dict[str, Any],
         study_name: str,
         n_trials: int = 100,
@@ -170,7 +170,7 @@ class OptunaRunner:
         total_timesteps: int = 50000,
         num_eval_episodes: int = 5,
         optimization_metric: str = "test_avg_return_pct",
-        direction: str = "maximize",
+        direction: Literal["minimize", "maximize"] = "maximize",
         timeout: Optional[float] = None,
         n_jobs: int = 1,
         sampler: Optional[optuna.samplers.BaseSampler] = None,
