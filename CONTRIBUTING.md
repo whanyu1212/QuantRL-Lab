@@ -207,8 +207,8 @@ tests/                   # Mirror src structure
 ### Running Tests
 
 ```bash
-# Run all tests
-uv run --extra dev pytest tests/
+# Run the default suite without provider credentials
+uv run --locked --extra dev pytest tests/ -m "not integration"
 
 # Reproduce the credential-free CI suite with a local coverage report
 HF_HUB_OFFLINE=1 uv run --locked --extra dev --extra ml --extra viz pytest tests/ \
@@ -299,33 +299,8 @@ Checklist before submitting a pull request:
    - Include screenshots for UI changes
    - List any breaking changes
 
-4. **Pull request template**
-   ```markdown
-   ## Description
-   Brief description of the changes
-
-   ## Motivation and Context
-   Why is this change needed? What problem does it solve?
-
-   ## Type of Change
-   - [ ] Bug fix (non-breaking change that fixes an issue)
-   - [ ] New feature (non-breaking change that adds functionality)
-   - [ ] Breaking change (fix or feature that breaks existing functionality)
-   - [ ] Documentation update
-
-   ## How Has This Been Tested?
-   Describe the tests you ran
-
-   ## Checklist
-   - [ ] My code follows the project's style guidelines
-   - [ ] I have performed a self-review of my code
-   - [ ] I have commented my code, particularly in hard-to-understand areas
-   - [ ] I have made corresponding changes to the documentation
-   - [ ] My changes generate no new warnings
-   - [ ] I have added tests that prove my fix is effective or that my feature works
-   - [ ] New and existing unit tests pass locally with my changes
-   - [ ] Any dependent changes have been merged and published
-   ```
+4. **Complete the [pull request template](.github/pull_request_template.md)**
+   - Include exact checks and any skipped tests. Redact credentials from logs and screenshots.
 
 5. **Respond to review feedback**
    - Be open to feedback and suggestions
@@ -360,6 +335,8 @@ removing the corresponding `UV_PUBLISH_TOKEN` settings and retiring the tokens.
 
 ## Development Workflow
 
+Base short-lived branches on `main` and target `main` for pull requests. After merge, verify that the branch tip is included in `main` before removing it. Keep worktrees with local changes or stashes until their owner confirms what to preserve. `gh-pages` is maintained by the documentation workflow.
+
 ### Typical workflow for contributors:
 
 ```bash
@@ -372,10 +349,10 @@ git checkout -b feature/amazing-new-feature
 
 # 3. Make changes and test
 # ... code code code ...
-uv run --extra dev pytest tests/
+uv run --locked --extra dev pytest tests/ -m "not integration"
 
 # 4. Commit with pre-commit hooks
-git add .
+git add -p
 git commit -m "Add amazing new feature"
 
 # 5. Push to your fork

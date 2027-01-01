@@ -2,20 +2,26 @@
 
 ## Sentiment Analysis with Exponential Decay
 
-This example demonstrates how to use the `exponential_decay` strategy for sentiment analysis. This strategy is superior to forward-filling because it models the diminishing impact of news over time.
+This example demonstrates how to use the `exponential_decay` strategy for sentiment analysis. Unlike forward-filling, decay gives older observations less weight.
 
 ### Configuration
 
 The `SentimentFeatureGenerator` now accepts a `decay_rate` parameter.
 
 - `fillna_strategy="exponential_decay"`: Activates the decay logic.
-- `decay_rate` (float): The factor by which the sentiment score is multiplied each day without new news. Default is `0.8`.
+- `decay_rate` (float): The factor by which the sentiment score is multiplied for each subsequent row without news. Default is `0.8`.
 
 ### Example Usage
 
 ```python
 from quantrl_lab.data.processing.features.sentiment import SentimentFeatureGenerator
 from quantrl_lab.data.processing.sentiment import HuggingFaceProvider, SentimentConfig
+
+import pandas as pd
+
+# Supplied scores avoid any model download or provider credentials.
+ohlcv_df = pd.DataFrame({"Date": pd.date_range("2025-01-01", periods=3), "Close": [10, 11, 12]})
+news_df = pd.DataFrame({"date": ["2025-01-01"], "sentiment_score": [1.0]})
 
 # Initialize provider and config
 provider = HuggingFaceProvider()
@@ -43,18 +49,17 @@ enriched_df = generator.generate(ohlcv_df)
 
 The pipeline also supports integrating analyst grades (e.g., "Strong Buy", "Hold").
 
-### Monthly Alignment
+### Backward alignment
 
-Analyst grades are often released on a monthly basis or irregularly. The pipeline now automatically aligns these monthly grades with daily price data by matching the **Year-Month**. This ensures that a grade released on a weekend or holiday (e.g., Jan 1st) is correctly applied to the first trading day of the month (e.g., Jan 3rd).
+Each bar receives the latest grade published **at or before** its timestamp. A grade released late in January cannot affect earlier bars in January. For multiple symbols, include `Symbol` in prices and `symbol` in grades.
 
 ```python
 from quantrl_lab.data.processing import DataProcessor
 
-# The processor automatically handles the alignment
-processor = DataProcessor(
-    ohlcv_data=ohlcv_df,
-    analyst_grades=grades_df
-)
-
-processed_data, _ = processor.data_processing_pipeline()
+grades_df = pd.DataFrame({"date": ["2025-01-02"], "analystRatingsStrongBuy": [4]})
+processor = DataProcessor(ohlcv_data=ohlcv_df, analyst_grades=grades_df)
+processed_data, metadata = processor.data_processing_pipeline()
+assert pd.isna(processed_data["analystRatingsStrongBuy"].iloc[0])
 ```
+
+Missing optional values do not remove price rows. Choose a neutral value or another explicit policy before training; do not backfill from future releases.
